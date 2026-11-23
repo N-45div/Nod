@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <title>Nod</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #232323;
+        color: #e5e5e5;
+        font: 14px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        touch-action: manipulation;
+        -webkit-text-size-adjust: 100%;
+        overscroll-behavior: none;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        height: 100%;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      h1 { margin: 0; font-size: 18px; font-weight: 600; }
+      p { margin: 0; color: #a3a3a3; }
+      /* Browser preview (?preview): the 576x288 lens drawn with the same container geometry. */
+      .preview { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+      .lens {
+        position: relative;
+        width: 576px;
+        height: 288px;
+        max-width: 100%;
+        background: #000;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 0 0 1px #1f3f2a;
+      }
+      .lens .part {
+        position: absolute;
+        left: 0;
+        width: 576px;
+        margin: 0;
+        padding: 6px;
+        box-sizing: border-box;
+        overflow: hidden;
+        white-space: pre-wrap;
+        font: 21px/27px system-ui, sans-serif;
+        color: #7dff9a;
+        text-shadow: 0 0 6px rgba(80, 255, 120, 0.45);
+      }
+      /* Header and footer are single lines padded for the glasses font; clip, don't wrap. */
+      .lens .header, .lens .footer { white-space: pre; }
+      .keys { display: flex; flex-wrap: wrap; gap: 8px; }
+      .keys button {
+        background: #2f2f2f;
+        color: #e5e5e5;
+        border: 1px solid #444;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font: inherit;
+        cursor: pointer;
+      }
+      .keys kbd { color: #a3a3a3; font-size: 12px; margin-left: 4px; }
+      /* Mirror of what the lens shows, so the phone screen is useful too. */
+      #app {
+        white-space: pre-wrap;
+        font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #86efac;
+        background: #0a0a0a;
+        border-radius: 12px;
+        padding: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Nod</h1>
+      <p>Your Telegram decisions, on your glasses. This is a mirror of the lens.</p>
+      <div id="app">Starting…</div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
