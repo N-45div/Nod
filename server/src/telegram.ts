@@ -14,6 +14,8 @@ import type { Store } from './store.ts'
 export interface TelegramDeps {
   token: string
   ownerId?: number
+  /** Enables /testjoin, which sends a join request "from you" through the real pipeline. */
+  dev?: boolean
   queue: DecisionQueue
   store: Store
   pairing: Pairing
@@ -147,9 +149,9 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
     await ctx.reply('Done. Your glasses are no longer paired. Open Nod on them to pair again.')
   })
 
-  bot.on('chat_join_request', async ctx => {
-    const req = ctx.chatJoinRequest
+  const onJoinRequest = async (req: ChatJoinRequest) => {
     const chatTitle = req.chat.title ?? 'a group'
+    console.log(`[telegram] join request from ${handle(req.from)} in "${chatTitle}"`)
     if (!(await ownerIsAdmin(req.chat.id))) {
       console.log(`[telegram] join request in "${chatTitle}" ignored: the paired user is not an admin there`)
       return
@@ -179,13 +181,41 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
         return done
       },
     )
-  })
+  }
+
+  bot.on('chat_join_request', ctx => onJoinRequest(ctx.chatJoinRequest))
+
+  // Dev only: `/testjoin` inside a group puts a join request "from you" on the lens, so the
+  // whole path (admin check, card, real approve/decline call, activity log) can be tried
+  // without a second Telegram account. Telegram rejects the call because you are already
+  // a member, which exercises the error path.
+  if (deps.dev) {
+    bot.command('testjoin', async ctx => {
+      const chat = ctx.chat
+      if (!ctx.from || store.owner?.id !== ctx.from.id) return
+      if (chat.type !== 'supergroup') {
+        // Telegram turns a group into a supergroup when "Approve new members" is switched on.
+        await ctx.reply('Send /testjoin inside a group with "Approve new members" on, where we are both admins.')
+        return
+      }
+      console.log(`[telegram] /testjoin in "${chat.title}"`)
+      await onJoinRequest({
+        chat,
+        from: ctx.from,
+        user_chat_id: ctx.from.id,
+        date: Math.floor(Date.now() / 1000),
+        bio: 'Test request from /testjoin',
+      })
+    })
+  }
 
   // Tell the user when the bot is added to a group, and whether it has the rights it needs.
   bot.on('my_chat_member', async ctx => {
     const update = ctx.myChatMember
     const title = update.chat.title ?? 'a chat'
     const now = update.new_chat_member
+    const rights = now.status === 'administrator' ? ` (add members: ${now.can_invite_users ? 'yes' : 'no'})` : ''
+    console.log(`[telegram] bot is now ${now.status} in "${title}"${rights}`)
     if (now.status === 'administrator') {
       const canInvite = now.can_invite_users
       void notifyOwner(

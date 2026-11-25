@@ -128,6 +128,7 @@ if (config.botToken) {
     telegram = await startTelegram({
       token: config.botToken,
       ownerId: config.ownerId,
+      dev: config.dev,
       queue,
       store,
       pairing,
