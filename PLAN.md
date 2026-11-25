@@ -13,7 +13,7 @@ nothing goes out by accident.
 
 ## Day by day
 
-### Day 2 — Mon Nov 24: foundations (today)
+### Day 2 — Mon Nov 24: foundations
 - [x] Project layout: `glasses/` (Vite + TS + Even Hub SDK 0.0.16), `server/` (Node), `shared/protocol.ts`
 - [x] Glasses app: three text containers (header, card, footer), card / countdown / done / idle / offline / pairing screens
 - [x] Input: tap = yes, swipe down = no, swipe up = later, long press = full text, double tap = exit
@@ -23,12 +23,17 @@ nothing goes out by accident.
 - [x] Official simulator via WSL (`scripts/sim-wsl.ps1`); the Windows exe is blocked by Smart App Control
 - [x] Fixed from simulator testing: symbols missing from the lens font, header wrapping, blank lens after a reload
 
-### Day 3 — Tue Nov 25: Telegram, part 1
-- Create the bot with @BotFather; bot token in `.env` (never committed)
-- Pairing: glasses show a code, user sends `/pair 1234` to the bot, server links the Telegram account
-- Join requests: `chat_join_request` → card; yes = `approveChatJoinRequest`, no = `declineChatJoinRequest`
-- Activity log sent to the owner in a bot DM (what Nod did, so nothing is silent)
-- Test with a real group that has "approve new members" turned on
+### Day 3 — Tue Nov 25: Telegram, part 1 (today)
+- [x] Create the bot with @BotFather; bot token in `.env` (never committed)
+- [x] Pairing: glasses show a code, user sends `/pair 123456` to the bot, server links the Telegram account
+  (single-use 6-digit codes, 10-minute expiry, lockout after 5 wrong tries, only token hashes stored)
+- [x] Join requests: `chat_join_request` → card; yes = `approveChatJoinRequest`, no = `declineChatJoinRequest`
+- [x] Activity log sent to the owner in a bot DM (what Nod did, so nothing is silent)
+- [x] Tested with a real group (`nod_test`, "Approve new members" on): bot admin notice, pairing, card on the
+  simulator lens, tap → real Bot API call → Telegram's answer on the lens. Without a second account the
+  dev-only `/testjoin` (`NOD_DEV=1`) sent the request, so Telegram answered "Already a member"
+- [ ] A successful approval from a second account (do it while recording the demo on Day 7)
+- [x] Fixed from live testing: the lens said "paired with demo mode" on first pairing
 
 ### Day 4 — Wed Nov 26: Telegram, part 2
 - Scam and spam cards: bot watches messages in groups it admins

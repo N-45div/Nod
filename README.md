@@ -18,10 +18,14 @@ goes out by accident.
 Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub), Track 01 Messaging & News.
 Build status and the day-by-day plan: [PLAN.md](PLAN.md).
 
-## Status (Nov 24)
+## Status (Nov 25)
 
 - Glasses app: cards, countdown, confirmation, idle, offline and pairing screens; all inputs wired.
-- Server: WebSocket at `/ws`, decision queue, demo decisions. **Telegram is not connected yet** (Day 3).
+- Server: WebSocket at `/ws`, decision queue, demo decisions without a bot token.
+- Telegram bot: pairing (`/pair 123456`), join requests from groups where you and the bot are admins
+  (tap = approve, swipe down = decline), and an activity log of everything Nod does in your bot chat.
+  Tested live against a real group ([lens screenshot](docs/screens/04-telegram-join.png)).
+- Next: spam and scam cards, and an approval API for bots and AI agents (Day 4).
 
 ## Layout
 
