@@ -130,7 +130,6 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
       await ctx.reply(result.reason)
       return
     }
-    if (!owner) store.setOwner({ id: user.id, name: handle(user) })
     await ctx.reply(
       'Paired. Your glasses will show join requests from groups where you and I are both admins.\n' +
         'Everything I do from your glasses is reported here.',

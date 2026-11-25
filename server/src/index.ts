@@ -54,7 +54,9 @@ function onHello(ws: WebSocket, client: Client, token: string | undefined): void
   // Unknown glasses: show a one-time code and wait for `/pair <code>` in Telegram.
   client.paired = false
   client.cancelPairing?.()
-  const { code, cancel } = pairing.issue(() => {
+  const { code, cancel } = pairing.issue(claim => {
+    // The first account to pair becomes the owner; record it before telling the glasses who paired.
+    if (!store.owner) store.setOwner({ id: claim.telegramId, name: claim.name })
     const newToken = store.addDevice()
     markPaired(ws, client, newToken)
     console.log('[pair] glasses paired')
