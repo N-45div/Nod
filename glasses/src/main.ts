@@ -124,7 +124,12 @@ function skip(): void {
 function onServer(msg: ServerMessage): void {
   switch (msg.t) {
     case 'pair':
+      // Not paired (first run, or unpaired from Telegram): forget anything shown before.
+      cancelPending()
       state.pair = { code: msg.code, bot: msg.bot }
+      state.queue = []
+      state.awaiting.clear()
+      state.owner = ''
       break
     case 'paired':
       state.pair = null
