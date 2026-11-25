@@ -1,0 +1,17 @@
+// Settings come from the environment (server/.env is loaded by the npm scripts).
+// See server/.env.example for every option.
+
+const token = process.env.TELEGRAM_BOT_TOKEN?.trim() ?? ''
+const ownerId = Number(process.env.NOD_OWNER_ID ?? '')
+
+export const config = {
+  port: Number(process.env.PORT ?? 8787),
+  /** Telegram bot token from @BotFather. Without it the server runs in demo mode. */
+  botToken: token,
+  /** Optional: only this Telegram user id may pair glasses with this server. */
+  ownerId: Number.isFinite(ownerId) && ownerId > 0 ? ownerId : undefined,
+  /** Sample decisions: always on without a bot, opt-in (NOD_DEMO=1) alongside a bot. */
+  demo: !token || process.env.NOD_DEMO === '1',
+  /** Where pairing state is kept (gitignored). */
+  dataDir: process.env.NOD_DATA_DIR ?? 'data',
+}
