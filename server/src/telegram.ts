@@ -1,14 +1,17 @@
 // Telegram source. A bot (made with @BotFather) that:
 //  - pairs the user's glasses: `/pair 123456`, `/unpair`
 //  - turns join requests in groups the user admins into decisions on the lens
+//  - flags likely spam and scams in those groups (see spamwatch.ts): BAN or KEEP
 //  - reports everything it does to the user in the bot chat (nothing happens silently)
 //
 // The bot uses the Bot API only. It never logs in as the user, so it can't read their private chats.
 
 import { Bot, GrammyError, type Context } from 'grammy'
 import type { ChatJoinRequest, User } from 'grammy/types'
+import { Admins } from './admins.ts'
 import type { Pairing } from './pairing.ts'
 import type { DecisionQueue } from './queue.ts'
+import { watchSpam } from './spamwatch.ts'
 import type { Store } from './store.ts'
 
 export interface TelegramDeps {
@@ -40,6 +43,11 @@ export function friendlyError(err: unknown): string {
   const text = err instanceof GrammyError ? err.description : err instanceof Error ? err.message : String(err)
   if (/HIDE_REQUESTER_MISSING/i.test(text)) return 'Already handled in Telegram.'
   if (/USER_ALREADY_PARTICIPANT/i.test(text)) return 'Already a member.'
+  if (/can't remove chat owner|user is an administrator|USER_ADMIN_INVALID/i.test(text)) return "Can't ban a group admin."
+  if (/message can't be deleted|MESSAGE_DELETE_FORBIDDEN/i.test(text)) return "Telegram won't let me delete that message."
+  if (/not enough rights to restrict|not enough rights to ban/i.test(text)) {
+    return 'The bot needs admin rights with "Ban users" in that group.'
+  }
   if (/not enough rights|CHAT_ADMIN_REQUIRED|need administrator rights/i.test(text)) {
     return 'The bot needs admin rights with "Add members" in that group.'
   }
@@ -75,22 +83,10 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
   }
 
   // Only groups where the paired user is an admin may put decisions on their glasses.
-  const adminCache = new Map<string, { ok: boolean; at: number }>()
+  const admins = new Admins(bot.api)
   const ownerIsAdmin = async (chatId: number): Promise<boolean> => {
     const owner = store.owner
-    if (!owner) return false
-    const key = `${chatId}:${owner.id}`
-    const hit = adminCache.get(key)
-    if (hit && Date.now() - hit.at < 5 * 60_000) return hit.ok
-    let ok = false
-    try {
-      const member = await bot.api.getChatMember(chatId, owner.id)
-      ok = member.status === 'creator' || member.status === 'administrator'
-    } catch {
-      ok = false
-    }
-    adminCache.set(key, { ok, at: Date.now() })
-    return ok
+    return owner ? admins.has(chatId, owner.id) : false
   }
 
   const privateOnly = async (ctx: Context) => {
@@ -107,9 +103,10 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
         '',
         '1. Open Nod on your glasses. It shows a 6-digit code.',
         '2. Send it here: /pair 123456',
-        '3. Add me to your group as an admin with "Add members" rights, and turn on "Approve new members".',
+        '3. Add me to your group as an admin with "Add members", "Delete messages" and "Ban users" rights.',
+        '   Turn on "Approve new members" for join requests.',
         '',
-        'Join requests then appear on your lens: tap to approve, swipe down to decline.',
+        'Join requests and likely spam then appear on your lens: tap = yes (approve / ban), swipe down = no.',
         '/unpair forgets your glasses.',
       ].join('\n'),
     )
@@ -133,7 +130,7 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
       return
     }
     await ctx.reply(
-      'Paired. Your glasses will show join requests from groups where you and I are both admins.\n' +
+      'Paired. Your glasses will show join requests and likely spam from groups where you and I are both admins.\n' +
         'Everything I do from your glasses is reported here.',
     )
   })
@@ -214,21 +211,28 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
     const update = ctx.myChatMember
     const title = update.chat.title ?? 'a chat'
     const now = update.new_chat_member
-    const rights = now.status === 'administrator' ? ` (add members: ${now.can_invite_users ? 'yes' : 'no'})` : ''
-    console.log(`[telegram] bot is now ${now.status} in "${title}"${rights}`)
+    admins.forget(update.chat.id)
+    console.log(`[telegram] bot is now ${now.status} in "${title}"`)
     if (now.status === 'administrator') {
-      const canInvite = now.can_invite_users
+      const missing = [
+        now.can_invite_users ? null : '"Add members" (for join requests)',
+        now.can_delete_messages ? null : '"Delete messages" (for spam)',
+        now.can_restrict_members ? null : '"Ban users" (for spam)',
+      ].filter(Boolean)
       void notifyOwner(
-        canInvite
-          ? `I'm an admin in ${title}. Join requests there will appear on your glasses.`
-          : `I'm an admin in ${title}, but without "Add members" rights, so I can't approve join requests yet.`,
+        missing.length === 0
+          ? `I'm an admin in ${title}. Join requests and likely spam there will appear on your glasses.`
+          : `I'm an admin in ${title}, but I still need these rights: ${missing.join(', ')}.`,
       )
     } else if (now.status === 'member') {
-      void notifyOwner(`I was added to ${title}. Make me an admin with "Add members" rights to handle join requests.`)
+      void notifyOwner(`I was added to ${title}. Make me an admin with "Add members", "Delete messages" and "Ban users" rights.`)
     } else if (now.status === 'left' || now.status === 'kicked') {
       void notifyOwner(`I was removed from ${title}.`)
     }
   })
+
+  // Registered after the commands, so commands are never scored as spam.
+  watchSpam({ bot, queue, store, admins, notifyOwner, dev: deps.dev })
 
   bot.catch(err => console.error('[telegram] update failed:', friendlyError(err.error)))
 
