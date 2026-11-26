@@ -23,7 +23,7 @@ nothing goes out by accident.
 - [x] Official simulator via WSL (`scripts/sim-wsl.ps1`); the Windows exe is blocked by Smart App Control
 - [x] Fixed from simulator testing: symbols missing from the lens font, header wrapping, blank lens after a reload
 
-### Day 3 — Tue Nov 25: Telegram, part 1 (today)
+### Day 3 — Tue Nov 25: Telegram, part 1
 - [x] Create the bot with @BotFather; bot token in `.env` (never committed)
 - [x] Pairing: glasses show a code, user sends `/pair 123456` to the bot, server links the Telegram account
   (single-use 6-digit codes, 10-minute expiry, lockout after 5 wrong tries, only token hashes stored)
@@ -35,13 +35,18 @@ nothing goes out by accident.
 - [ ] A successful approval from a second account (do it while recording the demo on Day 7)
 - [x] Fixed from live testing: the lens said "paired with demo mode" on first pairing
 
-### Day 4 — Wed Nov 26: Telegram, part 2
-- Scam and spam cards: bot watches messages in groups it admins
-  - Heuristics first (links, "airdrop", "DM me", wallet addresses from new members)
-  - Optional Claude check (off by default; consent and Telegram terms noted in README)
-  - yes = delete message + ban user, no = keep
-- Nod Approval API: `POST /api/ask` lets any bot or AI agent put a yes/no card on your glasses and get the answer back
-  - Example script: an "agent" asking "Send the weekly report to 42 people?"
+### Day 4 — Wed Nov 26: Telegram, part 2 (today)
+- [x] Scam and spam cards: bot watches messages in groups where you and it are admins
+  - [x] Heuristics (wallet-key requests, crypto and money bait, "DM me", wallet addresses, invite/short/hidden
+    links; being new or forwarded only adds to already suspicious messages), with tests for normal chat too
+  - [ ] Optional Claude check (off by default): moved to the cut list, heuristics are enough for the demo
+  - [x] yes = delete the flagged messages + ban the sender, no = keep and stop flagging them
+- [x] Nod Approval API: `POST /api/ask` lets any bot or AI agent put a yes/no card on your glasses and waits for
+  the answer (bearer key, input limits, max 20 open, card removed if the caller gives up)
+  - [x] Example script `examples/report-agent.mjs`: "Send the weekly report to 42 people?"
+- [x] Live test in `nod_test` + simulator: a posted scam was flagged (score 7), BAN deleted it and reported that
+  Telegram can't ban the owner; the report agent got "SEND" back after a tap on the lens
+- Note: the simulator forgets its pairing token when restarted; pair again with `/pair`
 
 ### Day 5 — Thu Nov 27: product polish and safety
 - Persistence (SQLite or a JSON file) so the queue survives restarts

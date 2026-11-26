@@ -18,14 +18,18 @@ goes out by accident.
 Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub), Track 01 Messaging & News.
 Build status and the day-by-day plan: [PLAN.md](PLAN.md).
 
-## Status (Nov 25)
+## Status (Nov 26)
 
 - Glasses app: cards, countdown, confirmation, idle, offline and pairing screens; all inputs wired.
 - Server: WebSocket at `/ws`, decision queue, demo decisions without a bot token.
 - Telegram bot: pairing (`/pair 123456`), join requests from groups where you and the bot are admins
   (tap = approve, swipe down = decline), and an activity log of everything Nod does in your bot chat.
   Tested live against a real group ([lens screenshot](docs/screens/04-telegram-join.png)).
-- Next: spam and scam cards, and an approval API for bots and AI agents (Day 4).
+- Spam and scam cards in those groups: tap = delete their messages and ban, swipe down = keep
+  ([lens screenshot](docs/screens/05-spam.png)).
+- Approval API: any bot or AI agent can ask you yes/no on your glasses and wait for the answer
+  ([lens screenshot](docs/screens/06-agent.png)).
+- Next: persistence, error states and polish (Day 5).
 
 ## Layout
 
@@ -39,8 +43,14 @@ glasses/   Even Hub web app (Vite + TypeScript + @evenrealities/even_hub_sdk)
 server/    Node server
   src/index.ts    HTTP + WebSocket
   src/queue.ts    decision queue; each decision carries the action that carries out the answer
+  src/telegram.ts the bot: pairing, join requests, activity log
+  src/spam.ts     spam and scam scoring (heuristics, no network)
+  src/spamwatch.ts  turns flagged group messages into BAN / KEEP cards
+  src/api.ts      approval API (POST /api/ask)
+  src/pairing.ts, store.ts  one-time pairing codes; owner and paired-glasses tokens (hashed) on disk
   src/demo.ts     sample decisions for development and the demo
 shared/protocol.ts  messages between glasses and server
+examples/report-agent.mjs  an "AI agent" that asks before sending a report
 ```
 
 ## Run it
@@ -69,6 +79,46 @@ Then open the app one of these ways:
     (needs WSL 2 with WSLg; installs itself on first run): `powershell -File scripts\sim-wsl.ps1 -Port 5173`.
     Add `-Query glyphs` to open the font check screen.
 - **Real G2:** `npx evenhub qr --url http://<your-computer-ip>:5173`, then scan with the Even Realities App.
+
+### Connect Telegram
+
+Without a bot token the server shows sample decisions (demo mode). To use your own Telegram:
+
+1. In Telegram, ask **@BotFather** for a bot (`/newbot`).
+2. Copy `server/.env.example` to `server/.env` and set `TELEGRAM_BOT_TOKEN`. `.env` is never committed.
+3. Restart the server. The glasses show a 6-digit code; send `/pair <code>` to your bot.
+4. Add the bot to your group as an admin with **Add members**, **Delete messages** and **Ban users**. Turn on
+   **Approve new members** to get join requests. The bot tells you in its chat if a right is missing.
+
+Nod only acts in groups where **you** are an admin too, and never flags messages from admins. It uses the Bot API
+only, so it never logs in as you and can't read your private chats. Group messages are scored in memory and not
+stored; only a short quote of a flagged message is shown on your own glasses.
+
+For testing with one account, `NOD_DEV=1` enables `/testjoin` (a join request "from you") and also checks your own
+messages for spam. Telegram then refuses to ban you as the owner, which tests the error path.
+
+### Approval API
+
+Any bot, script or AI agent can ask you a yes/no question on your glasses. Set `NOD_API_KEY` in `server/.env`
+(make one with `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`), then:
+
+```bash
+curl -X POST http://localhost:8787/api/ask \
+  -H "Authorization: Bearer $NOD_API_KEY" -H "Content-Type: application/json" \
+  -d '{"source":"Deploy Bot","title":"Deploy v2.3 to production?","yes":"DEPLOY","no":"WAIT","timeoutSec":120}'
+# waits for your answer: {"id":"…","answer":"yes","label":"DEPLOY"}   (or "no", or "timeout")
+```
+
+| Field | | |
+|---|---|---|
+| `title` | required | the question, up to 120 characters |
+| `detail` | optional | context, up to 400 characters |
+| `source` | optional | who is asking, e.g. "Report Agent" (default "API") |
+| `yes`, `no` | optional | button labels, up to 12 characters (default YES / NO) |
+| `timeoutSec` | optional | 10–300, default 120. No answer in time = `"timeout"`; treat it as no |
+
+If the caller disconnects, its card disappears. At most 20 questions can be open at once. Every answer is
+reported in your bot chat. Example: `node --env-file=server/.env examples/report-agent.mjs`.
 
 ### Lens font
 
