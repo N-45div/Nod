@@ -14,6 +14,8 @@ export const config = {
   demo: !token || process.env.NOD_DEMO === '1',
   /** Developer tools such as /testjoin (NOD_DEV=1). Off in production. */
   dev: process.env.NOD_DEV === '1',
+  /** Bearer key for the approval API (POST /api/ask). Empty = API off. */
+  apiKey: process.env.NOD_API_KEY?.trim() || undefined,
   /** Where pairing state is kept (gitignored). */
   dataDir: process.env.NOD_DATA_DIR ?? 'data',
 }

@@ -5,6 +5,7 @@
 import { createServer } from 'node:http'
 import { WebSocketServer, type WebSocket } from 'ws'
 import type { ClientMessage, ServerMessage } from '../../shared/protocol.ts'
+import { createApi } from './api.ts'
 import { config } from './config.ts'
 import { startDemo } from './demo.ts'
 import { Pairing } from './pairing.ts'
@@ -65,8 +66,17 @@ function onHello(ws: WebSocket, client: Client, token: string | undefined): void
   send(ws, { t: 'pair', code, bot: telegram.botName })
 }
 
-const http = createServer((req, res) => {
+const handleApi = createApi({
+  queue,
+  apiKey: config.apiKey,
+  // With a bot, someone must have paired glasses to answer; demo mode always can.
+  canAsk: () => !telegram || Boolean(store.owner),
+  log: text => void telegram?.notifyOwner(text),
+})
+
+const http = createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*')
+  if (await handleApi(req, res)) return
   if (req.method === 'GET' && req.url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' })
     res.end(
@@ -74,6 +84,7 @@ const http = createServer((req, res) => {
         ok: true,
         telegram: Boolean(telegram),
         paired: Boolean(store.owner),
+        api: Boolean(config.apiKey),
         clients: clients.size,
         queued: queue.list().length,
       }),
@@ -146,7 +157,7 @@ if (config.botToken) {
 if (config.demo) startDemo(queue)
 
 http.listen(config.port, () => {
-  const mode = [telegram ? `Telegram ${telegram.botName}` : null, config.demo ? 'demo decisions' : null]
+  const mode = [telegram ? `Telegram ${telegram.botName}` : null, config.demo ? 'demo decisions' : null, config.apiKey ? 'approval API' : null]
     .filter(Boolean)
     .join(' + ')
   console.log(`[nod] server on http://localhost:${config.port} (WebSocket at /ws, ${mode})`)
