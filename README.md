@@ -1,8 +1,23 @@
 # Nod
 
-**Your Telegram decisions, on your glasses.** Nod is an app for Even Realities G2 smart glasses. Instead of a
-stream of messages, it shows only the things that need a yes or a no: someone asking to join your group, a scam
-message in your community, a bot or AI agent asking for your OK. One card at a time, answered with one action.
+**Telegram asks. You nod.** Nod is the yes/no layer for Telegram on Even Realities G2 glasses. It never shows your
+inbox, only the decisions waiting on you, one card at a time, answered with one gesture.
+
+If you run anything on Telegram (a community, a project, a few bots or AI agents), your day is full of small
+decisions buried in a stream of messages: *let this person in? is this a scam? can my agent send this?* Each one
+means phone out, unlock, find it, decide. Reading long messages on a 576×288 lens is hard; deciding is easy.
+So Nod leaves the reading to your phone and brings only the decision to your eyes.
+
+Three sources today, one card format for all of them:
+
+| Source | Card | Tap (yes) | Swipe down (no) |
+|---|---|---|---|
+| Join requests in groups you admin | who, bio, Premium, which invite link | approve | decline |
+| Likely spam or scams in those groups | a short quote and why it was flagged | delete their messages and ban | keep, and stop flagging them |
+| Any bot or AI agent, through one HTTP call | the question and its context | the agent's yes label (SEND, DEPLOY…) | its no label |
+
+The third row is what makes Nod a platform rather than one more bot: `POST /api/ask` gives any bot, script or
+agent a human "yes" on your glasses, and the answer comes back in the same request.
 
 | Action on the glasses (or the R1 ring) | What it does |
 |---|---|
@@ -13,10 +28,14 @@ message in your community, a bot or AI agent asking for your OK. One card at a t
 | Double tap | Exits the app |
 
 Every answer waits for a **3-second countdown** on the lens. A tap during the countdown cancels it, so nothing
-goes out by accident.
+goes out by accident. Everything Nod does is reported in your bot chat, so there is always a written record.
+
+**Safe by design:** Nod uses the Telegram Bot API only, so it never logs in as you and can't read your private
+chats. It acts only in groups where both you and the bot are admins and never flags admins. Group messages are
+scored in memory and never stored. If the bot loses a right, the affected cards leave the lens instead of failing
+later.
 
 Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub), Track 01 Messaging & News.
-Build status and the day-by-day plan: [PLAN.md](PLAN.md).
 
 ## Status (Nov 27)
 
