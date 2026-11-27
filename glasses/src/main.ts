@@ -14,6 +14,7 @@ import {
   idleScreen,
   offlineScreen,
   pairScreen,
+  type Recent,
   type Screen,
 } from './screens'
 
@@ -40,6 +41,7 @@ const state = {
   flash: null as { text: string; ok: boolean; until: number } | null,
   expanded: false,
   frame: 0,
+  recent: [] as Recent[], // newest first, shown on the idle screen
 }
 
 const companion = document.getElementById('app')
@@ -54,7 +56,7 @@ function screenFor(): Screen {
   const visible = state.queue.filter(d => !state.awaiting.has(d.id))
   if (state.flash && Date.now() < state.flash.until) return doneScreen(state.flash.text, state.flash.ok, visible.length)
   const top = visible[0]
-  if (!top) return idleScreen(state.frame, state.owner)
+  if (!top) return idleScreen(state.frame, state.owner, state.recent)
   if (state.pending && state.pending.id === top.id) {
     return countdownScreen(top, visible.length, state.pending.choice, state.pending.ticksLeft, COUNTDOWN_TICKS)
   }
@@ -130,6 +132,7 @@ function onServer(msg: ServerMessage): void {
       state.queue = []
       state.awaiting.clear()
       state.owner = ''
+      state.recent = []
       break
     case 'paired':
       state.pair = null
@@ -148,6 +151,7 @@ function onServer(msg: ServerMessage): void {
       state.awaiting.delete(msg.id)
       state.queue = state.queue.filter(d => d.id !== msg.id)
       state.flash = { text: msg.text, ok: msg.ok, until: Date.now() + FLASH_MS }
+      state.recent = [{ text: msg.text, ok: msg.ok, at: Date.now() }, ...state.recent].slice(0, 3)
       setTimeout(render, FLASH_MS + 20)
       break
     case 'error':

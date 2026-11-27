@@ -131,11 +131,31 @@ export function doneScreen(text: string, ok: boolean, remaining: number): Screen
 
 const SPINNER = ['●○○', '○●○', '○○●', '○●○']
 
-/** Nothing to decide right now. */
-export function idleScreen(frame: number, owner: string): Screen {
+/** Something Nod carried out from the glasses, shown on the idle screen. */
+export interface Recent {
+  text: string
+  ok: boolean
+  at: number
+}
+
+/** "now", "4m", "2h", "3d". */
+export function ago(at: number, now: number): string {
+  const minutes = Math.floor((now - at) / 60_000)
+  if (minutes < 1) return 'now'
+  if (minutes < 60) return `${minutes}m`
+  const hours = Math.floor(minutes / 60)
+  return hours < 24 ? `${hours}h` : `${Math.floor(hours / 24)}d`
+}
+
+/** Nothing to decide right now. Shows the last few things done, newest first, if any. */
+export function idleScreen(frame: number, owner: string, recent: Recent[] = [], now = Date.now()): Screen {
+  const waiting = `${SPINNER[frame % SPINNER.length]} No decisions waiting.`
+  const body = recent.length
+    ? [waiting, '', ...recent.slice(0, 3).map(r => spread(`${r.ok ? '■' : '□'} ${r.text}`, ago(r.at, now)))].join('\n')
+    : `\n${waiting}\n\nNew ones appear here the moment they land.`
   return {
     header: spread('NOD', 'all clear'),
-    body: `\n${SPINNER[frame % SPINNER.length]} No decisions waiting.\n\nNew ones appear here the moment they land.`,
+    body,
     footer: fit(owner ? `paired with ${owner} · double-tap to exit` : 'double-tap to exit'),
   }
 }
