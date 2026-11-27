@@ -37,7 +37,7 @@ later.
 
 Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub), Track 01 Messaging & News.
 
-## Status (Nov 27)
+## Status (Nov 28)
 
 - Glasses app: cards, countdown, confirmation, idle, offline and pairing screens; all inputs wired.
 - Server: WebSocket at `/ws`, decision queue, demo decisions without a bot token.
@@ -50,7 +50,8 @@ Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub),
   ([lens screenshot](docs/screens/06-agent.png)).
 - Waiting cards survive a server restart; cards from a group where the bot lost its rights leave the lens.
 - Idle screen shows your last three actions ([lens screenshot](docs/screens/07-idle-recent.png)).
-- Next: deploy over HTTPS, package the `.ehpk`, dry-run the demo (Day 6).
+- Deploy config: `Dockerfile` and a Render Blueprint (`render.yaml`); `npm run pack:prod` builds the `.ehpk` for a
+  deployed server.
 
 ## Layout
 
@@ -145,6 +146,35 @@ curl -X POST http://localhost:8787/api/ask \
 If the caller disconnects, its card disappears. At most 20 questions can be open at once. Every answer is
 reported in your bot chat. Example: `node --env-file=server/.env examples/report-agent.mjs`.
 
+### Deploy
+
+The server is one long-running Node process (WebSocket for the glasses, long polling for Telegram), so it needs a host
+that keeps a process running, not serverless functions.
+
+**Render (Blueprint):** New → Blueprint → pick this repo. `render.yaml` builds the `Dockerfile`, checks `/health`
+and creates `NOD_API_KEY` for you; fill in `TELEGRAM_BOT_TOKEN` (and optionally `NOD_OWNER_ID`). Any Docker host
+works the same way:
+
+```bash
+docker build -t nod-server .
+docker run -p 8787:8787 -e TELEGRAM_BOT_TOKEN=... -e NOD_API_KEY=... -v nod-data:/app/server/data nod-server
+```
+
+Then build the glasses package pointed at it:
+
+```bash
+cd glasses
+npm run pack:prod -- https://your-nod-server.onrender.com
+# nod.ehpk -> wss://your-nod-server.onrender.com/ws (that origin is added to the network whitelist)
+```
+
+Notes:
+- Telegram allows one long-polling connection per bot token: stop your local server while the deployed one runs.
+- Pairing and waiting cards live in `server/data`. On a host without a persistent disk (Render's free plan) they are
+  lost on every restart or redeploy, so you pair again. Mount a disk or volume at `/app/server/data` to keep them.
+- Render's free plan sleeps after a while without incoming requests; a paid instance (or any always-on host) keeps
+  the bot listening.
+
 ### Lens font
 
 The glasses font draws ■ □ ● ○ ◆ ◇ ▲ ▼ ▶ ◀ → ← ↑ ↓ • · — … but **not** ▸ ▾ ▮ ▯ ▪ ► ◄ ✓ ✗ ░ (they show as blank
@@ -152,8 +182,7 @@ space). See [docs/screens/glyphs.png](docs/screens/glyphs.png); reference screen
 [docs/screens](docs/screens).
 
 In development the glasses app reaches the server through Vite's proxy (`/ws`), so no network whitelist or CORS
-setup is needed. For production, set `VITE_NOD_SERVER=wss://your-server/ws` and add that origin to the `network`
-whitelist in `glasses/app.json`.
+setup is needed. For production, `npm run pack:prod` (see Deploy) sets the server address and the whitelist.
 
 ## What existed before Nov 23
 

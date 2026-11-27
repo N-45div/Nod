@@ -14,6 +14,7 @@ COPY server/tsconfig.json ./server/
 
 WORKDIR /app/server
 ENV PORT=8787 NOD_DATA_DIR=/app/server/data
+RUN mkdir -p /app/server/data && chown node:node /app/server/data
 EXPOSE 8787
 USER node
 CMD ["npx", "tsx", "src/index.ts"]
