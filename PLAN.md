@@ -35,7 +35,7 @@ nothing goes out by accident.
 - [ ] A successful approval from a second account (do it while recording the demo on Day 7)
 - [x] Fixed from live testing: the lens said "paired with demo mode" on first pairing
 
-### Day 4 — Wed Nov 26: Telegram, part 2 (today)
+### Day 4 — Wed Nov 26: Telegram, part 2
 - [x] Scam and spam cards: bot watches messages in groups where you and it are admins
   - [x] Heuristics (wallet-key requests, crypto and money bait, "DM me", wallet addresses, invite/short/hidden
     links; being new or forwarded only adds to already suspicious messages), with tests for normal chat too
@@ -48,11 +48,16 @@ nothing goes out by accident.
   Telegram can't ban the owner; the report agent got "SEND" back after a tap on the lens
 - Note: the simulator forgets its pairing token when restarted; pair again with `/pair`
 
-### Day 5 — Thu Nov 27: product polish and safety
-- Persistence (SQLite or a JSON file) so the queue survives restarts
-- Error states on the lens (bot lost admin rights, Telegram errors), reconnect and queue replay
-- Optional: friends' yes/no questions through a Telegram Business connected bot, with AI-drafted yes/no replies
-- Tune text sizes and the countdown in the simulator; record lens screenshots
+### Day 5 — Thu Nov 27: product polish and safety (today)
+- [x] Persistence (JSON file): waiting join requests and spam cards survive a restart with the same ids; actions
+  are saved as data and rebuilt by a handler per type. API cards stay in memory (their caller is gone)
+- [x] Error states: when the bot is removed, demoted or loses a right, that group's cards leave the lens and the
+  bot chat says how many; `/unpair` clears Telegram cards. Telegram errors already show as short lens lines
+- [x] Reconnect and queue replay: the glasses get the full queue on every (re)connect (since Day 2)
+- [x] Idle screen lists the last three actions with their age
+- [x] Checked in the simulator: card, expanded view (long press), countdown, result flash, idle with history
+- [x] `NOD_DEMO_EVERY_SEC` paces demo decisions for filming
+- [ ] Optional: friends' yes/no questions through a Telegram Business bot: on the cut list, not started
 
 ### Day 6 — Fri Nov 28: ship it
 - Deploy the server over HTTPS (Render, Fly.io or Railway, since WebSockets need a long-running server)

@@ -18,7 +18,7 @@ goes out by accident.
 Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub), Track 01 Messaging & News.
 Build status and the day-by-day plan: [PLAN.md](PLAN.md).
 
-## Status (Nov 26)
+## Status (Nov 27)
 
 - Glasses app: cards, countdown, confirmation, idle, offline and pairing screens; all inputs wired.
 - Server: WebSocket at `/ws`, decision queue, demo decisions without a bot token.
@@ -29,7 +29,9 @@ Build status and the day-by-day plan: [PLAN.md](PLAN.md).
   ([lens screenshot](docs/screens/05-spam.png)).
 - Approval API: any bot or AI agent can ask you yes/no on your glasses and wait for the answer
   ([lens screenshot](docs/screens/06-agent.png)).
-- Next: persistence, error states and polish (Day 5).
+- Waiting cards survive a server restart; cards from a group where the bot lost its rights leave the lens.
+- Idle screen shows your last three actions ([lens screenshot](docs/screens/07-idle-recent.png)).
+- Next: deploy over HTTPS, package the `.ehpk`, dry-run the demo (Day 6).
 
 ## Layout
 
@@ -93,6 +95,10 @@ Without a bot token the server shows sample decisions (demo mode). To use your o
 Nod only acts in groups where **you** are an admin too, and never flags messages from admins. It uses the Bot API
 only, so it never logs in as you and can't read your private chats. Group messages are scored in memory and not
 stored; only a short quote of a flagged message is shown on your own glasses.
+
+Waiting join requests and spam cards are saved in `server/data/queue.json` (on your server only, never committed)
+so they survive a restart; a card leaves the file as soon as it is answered. If the bot loses its admin rights in a
+group, that group's cards are removed from your glasses and the bot tells you.
 
 For testing with one account, `NOD_DEV=1` enables `/testjoin` (a join request "from you") and also checks your own
 messages for spam. Telegram then refuses to ban you as the owner, which tests the error path.
