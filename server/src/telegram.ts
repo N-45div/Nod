@@ -149,6 +149,9 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
       return
     }
     store.reset()
+    // The next owner must not see (or answer) this owner's group decisions.
+    queue.removeByPrefix('join:')
+    queue.removeByPrefix('spam:')
     deps.onUnpair()
     await ctx.reply('Done. Your glasses are no longer paired. Open Nod on them to pair again.')
   })
@@ -223,9 +226,19 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
     const update = ctx.myChatMember
     const title = update.chat.title ?? 'a chat'
     const now = update.new_chat_member
-    admins.forget(update.chat.id)
+    const chatId = update.chat.id
+    admins.forget(chatId)
     console.log(`[telegram] bot is now ${now.status} in "${title}"`)
-    if (now.status === 'administrator') {
+
+    // Cards the bot can no longer carry out leave the lens instead of failing later.
+    const isAdmin = now.status === 'administrator'
+    const canJoin = isAdmin && now.can_invite_users
+    const canBan = isAdmin && now.can_restrict_members
+    const removed =
+      (canJoin ? 0 : queue.removeByPrefix(`join:${chatId}:`)) + (canBan ? 0 : queue.removeByPrefix(`spam:${chatId}:`))
+    const cleared = removed ? ` I took ${removed} card${removed === 1 ? '' : 's'} from that group off your glasses.` : ''
+
+    if (isAdmin) {
       const missing = [
         now.can_invite_users ? null : '"Add members" (for join requests)',
         now.can_delete_messages ? null : '"Delete messages" (for spam)',
@@ -234,12 +247,13 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
       void notifyOwner(
         missing.length === 0
           ? `I'm an admin in ${title}. Join requests and likely spam there will appear on your glasses.`
-          : `I'm an admin in ${title}, but I still need these rights: ${missing.join(', ')}.`,
+          : `I'm an admin in ${title}, but I still need these rights: ${missing.join(', ')}.${cleared}`,
       )
-    } else if (now.status === 'member') {
-      void notifyOwner(`I was added to ${title}. Make me an admin with "Add members", "Delete messages" and "Ban users" rights.`)
+    } else if (now.status === 'member' || now.status === 'restricted') {
+      const was = update.old_chat_member.status === 'administrator' ? 'I am no longer an admin in' : 'I was added to'
+      void notifyOwner(`${was} ${title}. Make me an admin with "Add members", "Delete messages" and "Ban users" rights.${cleared}`)
     } else if (now.status === 'left' || now.status === 'kicked') {
-      void notifyOwner(`I was removed from ${title}.`)
+      void notifyOwner(`I was removed from ${title}.${cleared}`)
     }
   })
 
