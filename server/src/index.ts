@@ -160,7 +160,7 @@ if (telegram) {
   const restored = queue.load(join(config.dataDir, 'queue.json'))
   if (restored) console.log(`[queue] restored ${restored} waiting decision${restored === 1 ? '' : 's'}`)
 }
-if (config.demo) startDemo(queue)
+if (config.demo) startDemo(queue, config.demoEverySec * 1000)
 
 http.listen(config.port, () => {
   const mode = [telegram ? `Telegram ${telegram.botName}` : null, config.demo ? 'demo decisions' : null, config.apiKey ? 'approval API' : null]

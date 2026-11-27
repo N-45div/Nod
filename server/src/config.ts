@@ -12,6 +12,8 @@ export const config = {
   ownerId: Number.isFinite(ownerId) && ownerId > 0 ? ownerId : undefined,
   /** Sample decisions: always on without a bot, opt-in (NOD_DEMO=1) alongside a bot. */
   demo: !token || process.env.NOD_DEMO === '1',
+  /** Seconds between new sample decisions in demo mode (pace it for filming). */
+  demoEverySec: Math.max(1, Number(process.env.NOD_DEMO_EVERY_SEC) || 20),
   /** Developer tools such as /testjoin (NOD_DEV=1). Off in production. */
   dev: process.env.NOD_DEV === '1',
   /** Bearer key for the approval API (POST /api/ask). Empty = API off. */
