@@ -1,0 +1,16 @@
+# Render Blueprint: New > Blueprint, pick this repo, then fill in TELEGRAM_BOT_TOKEN.
+# The server needs a long-running process for the WebSocket and Telegram long polling.
+services:
+  - type: web
+    name: nod-server
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: NOD_OWNER_ID
+        sync: false
+      - key: NOD_API_KEY
+        generateValue: true

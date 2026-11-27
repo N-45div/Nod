@@ -1,0 +1,11 @@
+**/node_modules
+**/.env
+**/.env.*
+server/data
+glasses
+docs
+examples
+scripts
+submission
+*.md
+.git
