@@ -3,6 +3,7 @@
 // Without it, the server runs in demo mode and every connection is treated as paired.
 
 import { createServer } from 'node:http'
+import { join } from 'node:path'
 import { WebSocketServer, type WebSocket } from 'ws'
 import type { ClientMessage, ServerMessage } from '../../shared/protocol.ts'
 import { createApi } from './api.ts'
@@ -153,6 +154,11 @@ if (config.botToken) {
     console.error(err instanceof Error ? err.message : err)
     process.exit(1)
   }
+}
+if (telegram) {
+  // Join requests and spam cards that were waiting when the server stopped.
+  const restored = queue.load(join(config.dataDir, 'queue.json'))
+  if (restored) console.log(`[queue] restored ${restored} waiting decision${restored === 1 ? '' : 's'}`)
 }
 if (config.demo) startDemo(queue)
 

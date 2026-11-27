@@ -26,6 +26,13 @@ export interface TelegramDeps {
   onUnpair: () => void
 }
 
+interface JoinAction {
+  chatId: number
+  userId: number
+  who: string
+  chatTitle: string
+}
+
 export interface TelegramSource {
   /** e.g. "@NodDecisionsBot", shown on the pairing screen. */
   botName: string
@@ -154,7 +161,8 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
       return
     }
     const who = handle(req.from)
-    queue.add(
+    const join: JoinAction = { chatId: req.chat.id, userId: req.from.id, who, chatTitle }
+    queue.addSaved(
       {
         kind: 'join_request',
         source: chatTitle,
@@ -164,21 +172,25 @@ export async function startTelegram(deps: TelegramDeps): Promise<TelegramSource>
         noLabel: 'DECLINE',
         key: `join:${req.chat.id}:${req.from.id}`,
       },
-      async choice => {
-        try {
-          if (choice === 'yes') await bot.api.approveChatJoinRequest(req.chat.id, req.from.id)
-          else await bot.api.declineChatJoinRequest(req.chat.id, req.from.id)
-        } catch (err) {
-          const reason = friendlyError(err)
-          void notifyOwner(`Could not ${choice === 'yes' ? 'approve' : 'decline'} ${who} in ${chatTitle}: ${reason}`)
-          throw new Error(reason)
-        }
-        const done = choice === 'yes' ? `Approved ${who}` : `Declined ${who}`
-        void notifyOwner(`${choice === 'yes' ? '✅' : '❌'} ${done} in ${chatTitle} (from your glasses)`)
-        return done
-      },
+      { type: 'join', data: join },
     )
   }
+
+  // Saved as data so a waiting join request survives a server restart.
+  queue.handle('join', data => async choice => {
+    const { chatId, userId, who, chatTitle } = data as JoinAction
+    try {
+      if (choice === 'yes') await bot.api.approveChatJoinRequest(chatId, userId)
+      else await bot.api.declineChatJoinRequest(chatId, userId)
+    } catch (err) {
+      const reason = friendlyError(err)
+      void notifyOwner(`Could not ${choice === 'yes' ? 'approve' : 'decline'} ${who} in ${chatTitle}: ${reason}`)
+      throw new Error(reason)
+    }
+    const done = choice === 'yes' ? `Approved ${who}` : `Declined ${who}`
+    void notifyOwner(`${choice === 'yes' ? '✅' : '❌'} ${done} in ${chatTitle} (from your glasses)`)
+    return done
+  })
 
   bot.on('chat_join_request', ctx => onJoinRequest(ctx.chatJoinRequest))
 

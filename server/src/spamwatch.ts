@@ -26,12 +26,17 @@ export interface SpamWatchDeps {
   dev?: boolean
 }
 
-interface Flagged {
+/** What BAN needs, saved with the card. */
+interface SpamAction {
   chatId: number
   userId: number
   who: string
   chatTitle: string
   messageIds: number[]
+}
+
+/** Flagged messages from one sender, collected on one card until it is answered. */
+interface Flagged extends SpamAction {
   reasons: Set<string>
   last: string
 }
@@ -104,7 +109,14 @@ export function watchSpam(deps: SpamWatchDeps): void {
     flagged.set(key, entry)
 
     const count = entry.messageIds.length
-    queue.add(
+    const action: SpamAction = {
+      chatId: entry.chatId,
+      userId: entry.userId,
+      who: entry.who,
+      chatTitle: entry.chatTitle,
+      messageIds: [...entry.messageIds],
+    }
+    queue.addSaved(
       {
         kind: 'spam',
         source: entry.chatTitle,
@@ -114,19 +126,23 @@ export function watchSpam(deps: SpamWatchDeps): void {
         noLabel: 'KEEP',
         key,
       },
-      async choice => {
-        flagged.delete(key)
-        if (choice === 'no') {
-          kept.add(userKey)
-          void notifyOwner(`👍 Kept ${entry.who}'s message in ${entry.chatTitle}. I won't flag them again. (from your glasses)`)
-          return `Kept ${entry.who}`
-        }
-        return ban(entry)
-      },
+      { type: 'spam', data: action },
     )
   })
 
-  async function ban(entry: Flagged): Promise<string> {
+  // Saved as data so a waiting spam card survives a server restart.
+  queue.handle('spam', data => async choice => {
+    const action = data as SpamAction
+    flagged.delete(`spam:${action.chatId}:${action.userId}`)
+    if (choice === 'no') {
+      kept.add(`${action.chatId}:${action.userId}`)
+      void notifyOwner(`👍 Kept ${action.who}'s message in ${action.chatTitle}. I won't flag them again. (from your glasses)`)
+      return `Kept ${action.who}`
+    }
+    return ban(action)
+  })
+
+  async function ban(entry: SpamAction): Promise<string> {
     const { chatId, userId, who, chatTitle, messageIds } = entry
     let deleted = false
     try {
