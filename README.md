@@ -55,6 +55,8 @@ Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub),
 
 ## Layout
 
+How the pieces fit (decision queue, wire protocol, pairing and trust, the lens): [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ```
 glasses/   Even Hub web app (Vite + TypeScript + @evenrealities/even_hub_sdk)
   src/main.ts     app state and input handling
