@@ -72,6 +72,11 @@
         border-radius: 12px;
         padding: 16px;
       }
+      /* ?embed (landing page iframe): just the lens and its buttons. */
+      body.embed { background: transparent; }
+      body.embed main { padding: 0; }
+      body.embed main > h1, body.embed main > p, body.embed #app { display: none; }
+      body.embed .keys button { background: #0b130b; border-color: #1f3f2a; color: #b8ffc8; }
     </style>
   </head>
   <body>

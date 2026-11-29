@@ -5,7 +5,8 @@
 import { OsEventTypeList, type EvenHubEvent } from '@evenrealities/even_hub_sdk'
 import type { Choice, Decision, ServerMessage } from '../../shared/protocol'
 import { createHost } from './host'
-import { Link, defaultServerUrl } from './link'
+import { Link, defaultServerUrl, type LinkHandlers } from './link'
+import { DemoLink, isDemo } from './demo-link'
 import {
   cardScreen,
   countdownScreen,
@@ -206,22 +207,20 @@ function onInput(event: EvenHubEvent): void {
 const host = await createHost()
 const savedToken = (await host.getItem(TOKEN_KEY)) || undefined
 
-const link = new Link(
-  defaultServerUrl(),
-  {
-    onMessage: onServer,
-    onStatus(online, detail) {
-      state.online = online
-      state.offlineDetail = detail
-      if (!online) {
-        cancelPending()
-        state.awaiting.clear()
-      }
-      render()
-    },
+const handlers: LinkHandlers = {
+  onMessage: onServer,
+  onStatus(online, detail) {
+    state.online = online
+    state.offlineDetail = detail
+    if (!online) {
+      cancelPending()
+      state.awaiting.clear()
+    }
+    render()
   },
-  savedToken,
-)
+}
+// ?demo runs entirely in the browser (the landing page); otherwise talk to the Nod server.
+const link = isDemo() ? new DemoLink(handlers) : new Link(defaultServerUrl(), handlers, savedToken)
 
 ready = await host.create(screenFor())
 host.onEvent(onInput)

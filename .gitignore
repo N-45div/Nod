@@ -7,3 +7,4 @@ dist/
 *.log
 server/data/
 glasses/build/
+site/dist/

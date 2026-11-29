@@ -22,7 +22,8 @@ export interface Host {
 }
 
 export function isPreview(): boolean {
-  return new URLSearchParams(location.search).has('preview')
+  const params = new URLSearchParams(location.search)
+  return params.has('preview') || params.has('demo')
 }
 
 export async function createHost(): Promise<Host> {
@@ -87,6 +88,8 @@ class PreviewHost implements Host {
         <button data-act="double">Double tap <kbd>Esc</kbd></button>
       </div>`
     document.querySelector('main')?.prepend(root)
+    // ?embed: only the lens and its buttons, for the landing page's iframe.
+    if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed')
     this.parts = {
       header: root.querySelector('.header')!,
       body: root.querySelector('.body')!,

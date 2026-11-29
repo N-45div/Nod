@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nod: Telegram asks. You nod.</title>
+  <meta name="description" content="Nod is the yes/no layer for Telegram on Even Realities G2 glasses. Join requests, scams and AI agents become one card you answer with one tap." />
+  <meta property="og:title" content="Nod: Telegram asks. You nod." />
+  <meta property="og:description" content="The yes/no layer for Telegram on Even G2 glasses. Try the lens in your browser." />
+  <meta property="og:image" content="/logo.png" />
+  <link rel="icon" href="/favicon.png" />
+  <style>
+    :root {
+      --bg: #050805; --panel: #0b130b; --line: #1c331f; --text: #e8f5ea; --muted: #8fa894;
+      --green: #00ff00; --green-soft: #7dff9a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif; }
+    a { color: var(--green-soft); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+    nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.04em; color: var(--green); text-decoration: none; font-size: 20px; }
+    nav .brand img { width: 36px; height: 36px; border-radius: 8px; }
+    nav .links { display: flex; gap: 18px; font-size: 15px; }
+    nav .links a { color: var(--muted); text-decoration: none; }
+    nav .links a:hover { color: var(--text); }
+
+    .hero { display: grid; grid-template-columns: 1fr; gap: 28px; padding: 36px 0 24px; }
+    .eyebrow { font-family: var(--mono); font-size: 13px; color: var(--green); letter-spacing: 0.08em; text-transform: uppercase; }
+    h1 { font-size: clamp(44px, 8vw, 86px); line-height: 1; margin: 10px 0 16px; letter-spacing: -0.035em; font-weight: 900; }
+    h1 span { color: var(--green); }
+    .lede { font-size: 20px; color: var(--muted); max-width: 720px; margin: 0; }
+    .lede b { color: var(--text); font-weight: 600; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 16px; }
+    .btn.primary { background: var(--green); color: #031003; }
+    .btn.ghost { border: 1px solid var(--line); color: var(--text); }
+    .btn.ghost:hover { border-color: var(--green); }
+
+    .try { margin: 28px 0 8px; background: radial-gradient(120% 140% at 50% 0%, #0d2410 0%, var(--panel) 55%); border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
+    .try-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 16px; }
+    .try-head h2 { margin: 0; font-size: 24px; }
+    .try-head p { margin: 0; color: var(--muted); font-size: 15px; }
+    .try-body { display: grid; grid-template-columns: minmax(0, 620px) 1fr; gap: 24px; align-items: start; }
+    .lens-frame { width: 100%; height: 360px; border: 0; display: block; }
+    .howto { font-size: 15px; color: var(--muted); }
+    .howto table { border-collapse: collapse; width: 100%; }
+    .howto td { padding: 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .howto td:first-child { color: var(--text); white-space: nowrap; padding-right: 14px; font-weight: 600; }
+    .howto .note { margin-top: 12px; font-size: 14px; }
+
+    section { padding: 56px 0 8px; }
+    section > h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; margin: 0 0 10px; }
+    section > p.sub { color: var(--muted); margin: 0 0 26px; max-width: 760px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+    .card h3 { margin: 6px 0 8px; font-size: 19px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .card .tag { font-family: var(--mono); font-size: 12px; color: var(--green); letter-spacing: 0.06em; text-transform: uppercase; }
+    .card .ans { margin-top: 12px; font-family: var(--mono); font-size: 13px; color: var(--green-soft); }
+
+    .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .shots figure { margin: 0; background: #000; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .shots img { width: 100%; display: block; }
+    .shots figcaption { font-size: 13px; color: var(--muted); padding: 8px 12px; border-top: 1px solid var(--line); background: var(--panel); }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    pre.code { background: #020402; border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-x: auto; font: 13.5px/1.55 var(--mono); color: #c9f7d2; margin: 0; }
+    pre.code .c { color: #5d7a63; }
+    pre.code .k { color: var(--green); }
+    ul.ticks { list-style: none; padding: 0; margin: 0; }
+    ul.ticks li { padding: 9px 0 9px 28px; position: relative; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 15.5px; }
+    ul.ticks li b { color: var(--text); font-weight: 600; }
+    ul.ticks li::before { content: "◆"; position: absolute; left: 4px; top: 9px; color: var(--green); font-size: 13px; }
+
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--mono); font-size: 14px; }
+    .flow span { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+    .flow i { color: var(--green); font-style: normal; }
+
+    footer { margin-top: 64px; padding: 28px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    @media (max-width: 900px) {
+      .try-body, .split { grid-template-columns: 1fr; }
+      .grid3, .shots { grid-template-columns: 1fr; }
+      nav .links a.hide-sm { display: none; }
+      .lens-frame { height: 330px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#"><img src="/icon.png" alt="" />NOD</a>
+      <div class="links">
+        <a href="#try">Try it</a>
+        <a class="hide-sm" href="#agents">AI agents</a>
+        <a class="hide-sm" href="#telegram">Telegram</a>
+        <a href="https://github.com/N-45div/Nod">GitHub</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <div class="eyebrow">For Even Realities G2 · Telegram · AI agents</div>
+        <h1>Telegram asks.<br /><span>You nod.</span></h1>
+        <p class="lede">Nod is the <b>yes/no layer for Telegram</b> on your glasses. Join requests, scams in your groups and
+          AI agents waiting for approval become <b>one card on the lens</b>, answered with <b>one tap</b>. Your phone stays in your pocket.</p>
+        <div class="cta">
+          <a class="btn primary" href="#try">▶ Try the lens</a>
+          <a class="btn ghost" href="https://github.com/N-45div/Nod">GitHub repo</a>
+          <a class="btn ghost" href="https://github.com/N-45div/Nod/blob/main/ARCHITECTURE.md">Architecture</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="try" id="try">
+      <div class="try-head">
+        <h2>Try it: this is the real Nod app</h2>
+        <p>The same code that runs on G2, drawing the 576×288 lens in your browser. Sample cards, nothing is sent anywhere.</p>
+      </div>
+      <div class="try-body">
+        <iframe class="lens-frame" src="/try/?demo&embed" title="Nod lens demo"></iframe>
+        <div class="howto">
+          <table>
+            <tr><td>Tap <span style="color:var(--muted)">(Enter)</span></td><td>Yes: approve, ban, send, merge…</td></tr>
+            <tr><td>Swipe down <span style="color:var(--muted)">(↓)</span></td><td>No: decline, keep, hold…</td></tr>
+            <tr><td>Swipe up <span style="color:var(--muted)">(↑)</span></td><td>Later: card goes to the back</td></tr>
+            <tr><td>Long press <span style="color:var(--muted)">(L)</span></td><td>Read the full card</td></tr>
+          </table>
+          <p class="note">Every answer waits for a <b style="color:var(--text)">3-second countdown</b>. Tap again to cancel,
+            so nothing goes out by accident. Click the lens first to use the keys. On the glasses you tap the temple or the R1 ring.</p>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Only the decision, never the inbox</h2>
+      <p class="sub">Reading long threads on a 576×288 lens is hard. Deciding is easy. If you run anything on Telegram, your day is full of
+        one-second decisions that take thirty seconds to reach: phone out, unlock, find it, decide. Nod brings just the decision to your eyes.</p>
+      <div class="grid3">
+        <div class="card">
+          <div class="tag">Join requests</div>
+          <h3>Who wants in</h3>
+          <p>From groups you admin: who, bio, Premium, which invite link.</p>
+          <div class="ans">tap ▶ APPROVE · swipe ▼ DECLINE</div>
+        </div>
+        <div class="card">
+          <div class="tag">Spam &amp; scams</div>
+          <h3>What looks wrong, and why</h3>
+          <p>A short quote and the reasons: asks for wallet keys, crypto bait, wallet address, hidden link, new member.</p>
+          <div class="ans">tap ▶ BAN + delete · swipe ▼ KEEP</div>
+        </div>
+        <div class="card">
+          <div class="tag">AI agents &amp; bots</div>
+          <h3>A human yes before side effects</h3>
+          <p>Any agent asks through one HTTP call or the MCP tool, and waits for your answer.</p>
+          <div class="ans">tap ▶ SEND / DEPLOY / MERGE</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Real lens screens</h2>
+      <p class="sub">Captured from the official Even Hub simulator running Nod. The join and spam cards came from a real Telegram bot and group.</p>
+      <div class="shots">
+        <figure><img src="/screens/04-telegram-join.png" alt="Join request card on the lens" /><figcaption>A real join request from a Telegram group</figcaption></figure>
+        <figure><img src="/screens/05-spam.png" alt="Spam card on the lens" /><figcaption>A scam flagged, with the reasons</figcaption></figure>
+        <figure><img src="/screens/02-countdown.png" alt="Countdown on the lens" /><figcaption>The 3-second countdown; a tap cancels</figcaption></figure>
+        <figure><img src="/screens/06-agent.png" alt="AI agent approval card" /><figcaption>An AI agent asking before it sends</figcaption></figure>
+        <figure><img src="/screens/03-done.png" alt="Confirmation on the lens" /><figcaption>Done in Telegram, confirmed on the lens</figcaption></figure>
+        <figure><img src="/screens/07-idle-recent.png" alt="Idle screen with recent actions" /><figcaption>All clear, with your last three actions</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="agents">
+      <h2>A human yes for your AI agents</h2>
+      <p class="sub">The <b style="color:var(--text)">Nod MCP server</b> gives Claude, Cursor or any MCP client one tool, <code>ask_on_glasses</code>.
+        Before the agent sends, deploys, spends or deletes, the question appears on your lens. It only goes ahead when you tap.</p>
+      <div class="split">
+        <pre class="code"><span class="c"># Claude Code</span>
+<span class="k">claude mcp add</span> nod \
+  --env NOD_URL=https://your-nod-server \
+  --env NOD_API_KEY=&lt;your key&gt; \
+  -- node Nod/mcp/nod-mcp.mjs
+
+<span class="c"># the agent calls the tool…</span>
+ask_on_glasses {
+  "title": "Deploy v2.3 to production?",
+  "detail": "All checks green. 3 commits.",
+  "yes": "DEPLOY", "no": "WAIT"
+}
+<span class="c"># …you tap on the glasses, it gets:</span>
+"The user answered YES (DEPLOY). Go ahead."</pre>
+        <div>
+          <ul class="ticks">
+            <li><b>No SDK needed:</b> plain HTTP too. <code>POST /api/ask</code> holds the request open and returns <code>yes</code>, <code>no</code> or <code>timeout</code>.</li>
+            <li><b>Safe default:</b> no answer in time means no.</li>
+            <li><b>Cancel-aware:</b> if the agent gives up, the card leaves your lens.</li>
+            <li><b>Keeps clients waiting politely:</b> progress updates every 5 seconds.</li>
+            <li><b>Zero dependencies:</b> one Node file, tested end to end (tool call → lens → tap → answer).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="telegram">
+      <h2>Built on the Telegram Bot API, end to end</h2>
+      <p class="sub">Pair once with one message. After that, every answer is a real action in Telegram, and the bot writes it down.</p>
+      <div class="split">
+        <div>
+          <div class="flow"><span>glasses show 086952</span><i>→</i><span>/pair 086952</span><i>→</i><span>paired ✓</span></div>
+          <p style="color:var(--muted);font-size:15.5px;margin-top:18px">
+            <code>chat_join_request</code> → card → <code>approveChatJoinRequest</code> / <code>declineChatJoinRequest</code><br />
+            group message scored → card → <code>deleteMessages</code> + <code>banChatMember</code><br />
+            <code>my_chat_member</code> → the bot tells you which admin rights it is missing<br />
+            every action → a message in your bot chat: “✅ Approved @ahmed_eth in TON Builders (from your glasses)”
+          </p>
+        </div>
+        <ul class="ticks">
+          <li><b>Bot API only:</b> Nod never logs in as you and can't read your private chats.</li>
+          <li><b>Only your groups:</b> acts where both you and the bot are admins; never flags admins.</li>
+          <li><b>Nothing stored:</b> group messages are scored in memory; only a short quote of a flagged one reaches your lens.</li>
+          <li><b>Pairing you can trust:</b> one-time codes, 10-minute expiry, lockout after 5 wrong tries, device tokens kept as hashes.</li>
+          <li><b>Restart-safe:</b> waiting cards survive a server restart; cards the bot can no longer act on leave the lens.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Run your own</h2>
+      <p class="sub">One small Node server and the Even Hub app. Docker and a Render Blueprint are included.</p>
+      <pre class="code"><span class="c"># server (demo mode without a bot token)</span>
+cd server &amp;&amp; npm install &amp;&amp; npm start
+<span class="c"># glasses app, then open http://localhost:5173/?preview or the Even Hub simulator</span>
+cd glasses &amp;&amp; npm install &amp;&amp; npm run dev
+<span class="c"># package for a deployed server</span>
+npm run pack:prod -- https://your-nod-server</pre>
+      <div class="cta"><a class="btn primary" href="https://github.com/N-45div/Nod#run-it">Setup guide</a><a class="btn ghost" href="https://github.com/N-45div/Nod/blob/main/ARCHITECTURE.md">How it works</a></div>
+    </section>
+
+    <footer>
+      <span>Nod · built for the <i>Heads Up</i> hackathon (Even Realities × TVM Ventures × Daos Hub)</span>
+      <span><a href="https://github.com/N-45div/Nod">github.com/N-45div/Nod</a></span>
+    </footer>
+  </div>
+</body>
+</html>
