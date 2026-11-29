@@ -1,0 +1,12 @@
+# Pings the public demo server so judges and .ehpk users don't wait for a cold start.
+name: keep demo server warm
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: curl -fsS -m 60 https://nod-server-tau.vercel.app/health

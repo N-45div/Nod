@@ -2,7 +2,7 @@
   <img src="site/public/logo.png" alt="Nod" width="148" />
 </p>
 
-<h1 align="center">Nod</h1>
+<h1 align="center">Nod for Telegram Admins</h1>
 
 <p align="center">
   <b>Telegram asks. You nod.</b><br />
@@ -11,8 +11,8 @@
 
 <p align="center">
   <a href="https://nod-glasses.vercel.app"><b>▶ Try it in your browser</b></a> ·
+  <a href="https://youtu.be/rfKvkreaPt8">Demo video</a> ·
   <a href="https://nod-glasses.vercel.app/nod.ehpk">Download nod.ehpk</a> ·
-  <a href="https://nod-server-tau.vercel.app/health">Live server</a> ·
   <a href="ARCHITECTURE.md">Architecture</a>
 </p>
 
@@ -67,8 +67,9 @@ does is reported in your Telegram bot chat, so there is always a written record.
 | **On G2 or the Even Hub simulator** | the Even Realities app | install [nod.ehpk](https://nod-glasses.vercel.app/nod.ehpk); it connects to the live demo server |
 | **With your own Telegram** | a bot token from @BotFather | [run the server](#run-it), pair with `/pair <code>`, add the bot to your group |
 
-The live server ([nod-server-tau.vercel.app](https://nod-server-tau.vercel.app/health)) runs in demo mode: no
-Telegram account is attached, and everyone connected sees the same sample cards.
+The demo server ([status](https://nod-server-tau.vercel.app/health)) runs in demo mode: no Telegram account is
+attached, so `"telegram": false` there is expected, and everyone connected sees the same sample cards. It may take
+a few seconds to wake up on the first request.
 
 ## 🤖 For AI agents: a human yes before side effects
 
@@ -97,7 +98,8 @@ Setup for every client is in [MCP server](#mcp-server-for-ai-agents) below.
 
 - **Bot API only:** Nod never logs in as you and can't read your private chats.
 - **Only your groups:** it acts where both you and the bot are admins, and never flags admins.
-- **Nothing stored:** group messages are scored in memory; only a short quote of a flagged one reaches your lens.
+- **Minimal data:** group messages are scored in memory and dropped. Only a flagged message's short quote is kept,
+  on your own server and only until you answer, so it can be shown on your lens.
 - **Pairing:** one-time codes, 10-minute expiry, lockout after 5 wrong tries, device tokens kept only as hashes.
 - **Agents can't flood you:** API key compared in constant time, input limits, at most 20 open questions.
 
@@ -214,7 +216,9 @@ Claude Desktop, Cursor and other clients (`mcpServers` in their config file):
 ```
 
 Then ask the agent to do something with side effects ("deploy it", "send the report"); it checks with you first.
-`NOD_SOURCE` is the name shown on the card. While it waits, the tool sends progress updates every 5 seconds so
+`NOD_SOURCE` is the name shown on the card.
+`mcp/e2e-live.mjs` checks the whole path against a server in demo mode: a scripted pair of glasses connects, the MCP
+server asks, the glasses tap yes, and the tool result must say YES. While it waits, the tool sends progress updates every 5 seconds so
 clients don't give up; if yours still stops waiting early, ask with a shorter `timeoutSec`. If the agent cancels the
 call, the card leaves your lens. Tests: `cd mcp && npm test`.
 

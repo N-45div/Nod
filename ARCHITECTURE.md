@@ -154,7 +154,8 @@ sequenceDiagram
 - **Only your groups.** Join and spam cards come only from groups where both the owner and the bot are admins
   (admin lists cached for 5 minutes). Group admins are never scored as spam.
 - **Bot API only.** The bot never logs in as you, so it cannot read your private chats. Group messages are scored in
-  memory and dropped; only a short quote of a flagged message reaches your lens.
+  memory and dropped; only a short quote of a flagged message is kept (in `queue.json`, until you answer) and shown
+  on your lens.
 - **Nothing happens silently.** Every action taken from the glasses, and every failure, is sent to the owner as a
   bot message ("✅ Approved @ahmed_eth in TON Builders (from your glasses)").
 - **Approval API** requires `Authorization: Bearer <NOD_API_KEY>` (compared in constant time), refuses calls while

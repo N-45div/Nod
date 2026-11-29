@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nod: Telegram asks. You nod.</title>
+  <title>Nod for Telegram Admins: Telegram asks. You nod.</title>
   <meta name="description" content="Nod is the yes/no layer for Telegram on Even Realities G2 glasses. Join requests, scams and AI agents become one card you answer with one tap." />
-  <meta property="og:title" content="Nod: Telegram asks. You nod." />
+  <meta property="og:title" content="Nod for Telegram Admins: Telegram asks. You nod." />
   <meta property="og:description" content="The yes/no layer for Telegram on Even G2 glasses. Try the lens in your browser." />
   <meta property="og:image" content="/logo.png" />
   <link rel="icon" href="/favicon.png" />
@@ -85,7 +85,7 @@
       .try-body, .split { grid-template-columns: 1fr; }
       .grid3, .shots { grid-template-columns: 1fr; }
       nav .links a.hide-sm { display: none; }
-      .lens-frame { height: 330px; }
+      .lens-frame { height: 400px; }
     }
   </style>
 </head>
@@ -103,12 +103,13 @@
 
     <header class="hero">
       <div>
-        <div class="eyebrow">For Even Realities G2 · Telegram · AI agents</div>
+        <div class="eyebrow">Nod for Telegram Admins · Even Realities G2 · AI agents</div>
         <h1>Telegram asks.<br /><span>You nod.</span></h1>
         <p class="lede">Nod is the <b>yes/no layer for Telegram</b> on your glasses. Join requests, scams in your groups and
           AI agents waiting for approval become <b>one card on the lens</b>, answered with <b>one tap</b>. Your phone stays in your pocket.</p>
         <div class="cta">
           <a class="btn primary" href="#try">▶ Try the lens</a>
+          <a class="btn ghost" href="https://youtu.be/rfKvkreaPt8">Watch the 77-second film</a>
           <a class="btn ghost" href="/nod.ehpk">Download nod.ehpk</a>
           <a class="btn ghost" href="https://github.com/N-45div/Nod">GitHub repo</a>
           <a class="btn ghost" href="https://github.com/N-45div/Nod/blob/main/ARCHITECTURE.md">Architecture</a>
@@ -202,7 +203,7 @@ ask_on_glasses {
             <li><b>Safe default:</b> no answer in time means no.</li>
             <li><b>Cancel-aware:</b> if the agent gives up, the card leaves your lens.</li>
             <li><b>Keeps clients waiting politely:</b> progress updates every 5 seconds.</li>
-            <li><b>Zero dependencies:</b> one Node file, tested end to end (tool call → lens → tap → answer).</li>
+            <li><b>Zero dependencies:</b> one Node file. Protocol tests against a mock API, plus <code>mcp/e2e-live.mjs</code>, run against the live demo server: tool call → lens → tap → answer.</li>
           </ul>
         </div>
       </div>
@@ -224,7 +225,7 @@ ask_on_glasses {
         <ul class="ticks">
           <li><b>Bot API only:</b> Nod never logs in as you and can't read your private chats.</li>
           <li><b>Only your groups:</b> acts where both you and the bot are admins; never flags admins.</li>
-          <li><b>Nothing stored:</b> group messages are scored in memory; only a short quote of a flagged one reaches your lens.</li>
+          <li><b>Minimal data:</b> group messages are scored in memory and dropped; only a flagged message's short quote is kept, on your server, until you answer.</li>
           <li><b>Pairing you can trust:</b> one-time codes, 10-minute expiry, lockout after 5 wrong tries, device tokens kept as hashes.</li>
           <li><b>Restart-safe:</b> waiting cards survive a server restart; cards the bot can no longer act on leave the lens.</li>
         </ul>
@@ -248,5 +249,9 @@ npm run pack:prod -- https://your-nod-server</pre>
       <span><a href="https://github.com/N-45div/Nod">github.com/N-45div/Nod</a></span>
     </footer>
   </div>
+  <script>
+    // Wake the demo server early (it sleeps when idle), so nod.ehpk users find it ready.
+    fetch('https://nod-server-tau.vercel.app/health', { mode: 'no-cors' }).catch(() => {})
+  </script>
 </body>
 </html>

@@ -105,6 +105,13 @@ class PreviewHost implements Host {
         this.fire(act)
       }
     })
+    // Fit the 576 px lens into narrow screens (phones, the landing page's iframe).
+    const lens = root.querySelector<HTMLElement>('.lens')!
+    const fit = () => {
+      lens.style.zoom = String(Math.min(1, root.clientWidth / 576))
+    }
+    fit()
+    window.addEventListener('resize', fit)
     this.show(first)
     return true
   }
@@ -112,7 +119,22 @@ class PreviewHost implements Host {
   show(screen: Screen) {
     if (!this.parts) return
     for (const key of Object.keys(this.parts) as (keyof Screen)[]) {
-      if (this.parts[key].textContent !== screen[key]) this.parts[key].textContent = screen[key]
+      const el = this.parts[key]
+      const text = screen[key]
+      if (el.dataset.text === text) continue
+      el.dataset.text = text
+      // Header and footer are "left <spaces> right", padded for the glasses font. Browser fonts are
+      // wider, so lay the two halves out with flexbox instead of trusting the spaces.
+      const split = key === 'body' ? null : /^(.*?\S)\s{2,}(\S.*)$/.exec(text)
+      if (split) {
+        const left = document.createElement('span')
+        const right = document.createElement('span')
+        left.textContent = split[1]
+        right.textContent = split[2]
+        el.replaceChildren(left, right)
+      } else {
+        el.textContent = text
+      }
     }
   }
 

@@ -26,12 +26,12 @@
       h1 { margin: 0; font-size: 18px; font-weight: 600; }
       p { margin: 0; color: #a3a3a3; }
       /* Browser preview (?preview): the 576x288 lens drawn with the same container geometry. */
-      .preview { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+      .preview { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; width: 100%; }
       .lens {
         position: relative;
         width: 576px;
         height: 288px;
-        max-width: 100%;
+        flex: none;
         background: #000;
         border-radius: 10px;
         overflow: hidden;
@@ -51,7 +51,10 @@
         text-shadow: 0 0 6px rgba(80, 255, 120, 0.45);
       }
       /* Header and footer are single lines padded for the glasses font; clip, don't wrap. */
-      .lens .header, .lens .footer { white-space: pre; }
+      .lens .header, .lens .footer { white-space: pre; display: flex; justify-content: space-between; gap: 16px; }
+      .lens .header > span, .lens .footer > span { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+      .lens .header > span:first-child, .lens .footer > span:first-child { flex: 1 1 auto; min-width: 0; }
+      .lens .header > span:last-child, .lens .footer > span:last-child { flex: none; }
       .keys { display: flex; flex-wrap: wrap; gap: 8px; }
       .keys button {
         background: #2f2f2f;
