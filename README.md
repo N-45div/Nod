@@ -1,87 +1,121 @@
-# Nod
+<p align="center">
+  <img src="site/public/logo.png" alt="Nod" width="148" />
+</p>
 
-**Telegram asks. You nod.** Nod is the yes/no layer for Telegram on Even Realities G2 glasses. It never shows your
-inbox, only the decisions waiting on you, one card at a time, answered with one gesture.
+<h1 align="center">Nod</h1>
 
-If you run anything on Telegram (a community, a project, a few bots or AI agents), your day is full of small
+<p align="center">
+  <b>Telegram asks. You nod.</b><br />
+  The yes/no layer for Telegram on Even Realities G2 glasses.
+</p>
+
+<p align="center">
+  <a href="https://nod-glasses.vercel.app"><b>▶ Try it in your browser</b></a> ·
+  <a href="https://nod-glasses.vercel.app/nod.ehpk">Download nod.ehpk</a> ·
+  <a href="https://nod-server-tau.vercel.app/health">Live server</a> ·
+  <a href="ARCHITECTURE.md">Architecture</a>
+</p>
+
+<p align="center">
+  <img alt="Even G2" src="https://img.shields.io/badge/Even%20Realities-G2-00ff00?style=flat-square&labelColor=050805" />
+  <img alt="Telegram Bot API" src="https://img.shields.io/badge/Telegram-Bot%20API-26A5E4?style=flat-square&logo=telegram&logoColor=white&labelColor=050805" />
+  <img alt="MCP" src="https://img.shields.io/badge/MCP-ask__on__glasses-00ff00?style=flat-square&labelColor=050805" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-29%20passing-00ff00?style=flat-square&labelColor=050805" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Node%20%2B%20Vite-3178C6?style=flat-square&logo=typescript&logoColor=white&labelColor=050805" />
+</p>
+
+<p align="center">
+  <img src="docs/screens/04-telegram-join.png" width="32%" alt="A real join request on the lens" />
+  <img src="docs/screens/05-spam.png" width="32%" alt="A scam flagged with its reasons" />
+  <img src="docs/screens/06-agent.png" width="32%" alt="An AI agent asking before it sends" />
+</p>
+<p align="center"><sub>Real lens screens from the Even Hub simulator. The join request and the scam came from a real Telegram group.</sub></p>
+
+---
+
+If you run anything on Telegram (a community, a project, a few bots or AI agents), your day is full of tiny
 decisions buried in a stream of messages: *let this person in? is this a scam? can my agent send this?* Each one
-means phone out, unlock, find it, decide. Reading long messages on a 576×288 lens is hard; deciding is easy.
-So Nod leaves the reading to your phone and brings only the decision to your eyes.
+means phone out, unlock, find it, decide. Reading long threads on a 576×288 lens is hard. **Deciding is easy.**
 
-Three sources today, one card format for all of them:
+So Nod never shows your inbox. It brings **only the decision** to your eyes: one card, one gesture, and your phone
+stays in your pocket.
 
-| Source | Card | Tap (yes) | Swipe down (no) |
+## What lands on your lens
+
+| Source | The card shows | Tap = yes | Swipe down = no |
 |---|---|---|---|
-| Join requests in groups you admin | who, bio, Premium, which invite link | approve | decline |
-| Likely spam or scams in those groups | a short quote and why it was flagged | delete their messages and ban | keep, and stop flagging them |
-| Any bot or AI agent, through one HTTP call or the MCP server | the question and its context | the agent's yes label (SEND, DEPLOY…) | its no label |
+| 🚪 **Join requests** in groups you admin | who, bio, Premium, which invite link | approve | decline |
+| 🚫 **Spam and scams** in those groups | a short quote and *why* it was flagged | delete their messages + ban | keep, stop flagging them |
+| 🤖 **Any bot or AI agent** (HTTP or MCP) | the question and its context | the agent's yes (SEND, DEPLOY, MERGE…) | its no |
 
-The third row is what makes Nod a platform rather than one more bot: `POST /api/ask` gives any bot, script or
-agent a human "yes" on your glasses, and the answer comes back in the same request. The **Nod MCP server** turns
-that into a tool any AI agent can call (Claude, Cursor, any MCP client): before it sends, deploys, spends or deletes,
-the agent asks `ask_on_glasses`, and it only goes ahead when you tap.
-
-| Action on the glasses (or the R1 ring) | What it does |
+| Gesture (temple or R1 ring) | Does |
 |---|---|
-| Tap | Yes (approve, ban, send…) |
-| Swipe down | No (decline, keep, hold…) |
-| Swipe up | Later: moves the card to the back |
-| Long press | Shows the full text of the card |
-| Double tap | Exits the app |
+| **Tap** | Yes |
+| **Swipe down** | No |
+| **Swipe up** | Later: the card goes to the back |
+| **Long press** | Read the whole card |
+| **Double tap** | Exit |
 
-Every answer waits for a **3-second countdown** on the lens. A tap during the countdown cancels it, so nothing
-goes out by accident. Everything Nod does is reported in your bot chat, so there is always a written record.
+Every answer waits for a **3-second countdown**; a tap cancels it, so nothing goes out by accident. Everything Nod
+does is reported in your Telegram bot chat, so there is always a written record.
 
-**Safe by design:** Nod uses the Telegram Bot API only, so it never logs in as you and can't read your private
-chats. It acts only in groups where both you and the bot are admins and never flags admins. Group messages are
-scored in memory and never stored. If the bot loses a right, the affected cards leave the lens instead of failing
-later.
+## Try it now
 
-Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub): Messaging & News and AI Assistants &
-Work tracks.
+| How | What you need | |
+|---|---|---|
+| **In your browser** | nothing | [nod-glasses.vercel.app](https://nod-glasses.vercel.app): the real app with sample cards; keys = gestures |
+| **On G2 or the Even Hub simulator** | the Even Realities app | install [nod.ehpk](https://nod-glasses.vercel.app/nod.ehpk); it connects to the live demo server |
+| **With your own Telegram** | a bot token from @BotFather | [run the server](#run-it), pair with `/pair <code>`, add the bot to your group |
 
-## Status (Nov 29)
+The live server ([nod-server-tau.vercel.app](https://nod-server-tau.vercel.app/health)) runs in demo mode: no
+Telegram account is attached, and everyone connected sees the same sample cards.
 
-- Glasses app: cards, countdown, confirmation, idle, offline and pairing screens; all inputs wired.
-- Server: WebSocket at `/ws`, decision queue, demo decisions without a bot token.
-- Telegram bot: pairing (`/pair 123456`), join requests from groups where you and the bot are admins
-  (tap = approve, swipe down = decline), and an activity log of everything Nod does in your bot chat.
-  Tested live against a real group ([lens screenshot](docs/screens/04-telegram-join.png)).
-- Spam and scam cards in those groups: tap = delete their messages and ban, swipe down = keep
-  ([lens screenshot](docs/screens/05-spam.png)).
-- Approval API: any bot or AI agent can ask you yes/no on your glasses and wait for the answer
-  ([lens screenshot](docs/screens/06-agent.png)).
-- MCP server (`mcp/nod-mcp.mjs`): AI agents get an `ask_on_glasses` tool; tested end to end (tool call → card on
-  the lens → tap → "The user answered YES").
-- Waiting cards survive a server restart; cards from a group where the bot lost its rights leave the lens.
-- Idle screen shows your last three actions ([lens screenshot](docs/screens/07-idle-recent.png)).
-- Deploy config: `Dockerfile` and a Render Blueprint (`render.yaml`); `npm run pack:prod` builds the `.ehpk` for a
-  deployed server.
+## 🤖 For AI agents: a human yes before side effects
 
-## Layout
+AI agents are starting to send, deploy, spend and delete on their own. Nod gives them a way to ask you first.
 
-How the pieces fit (decision queue, wire protocol, pairing and trust, the lens): [ARCHITECTURE.md](ARCHITECTURE.md).
+- **MCP:** `mcp/nod-mcp.mjs` gives Claude, Cursor or any MCP client one tool, `ask_on_glasses`. The question
+  appears on your lens; the agent gets `"The user answered YES (DEPLOY). Go ahead."` or a no.
+- **Plain HTTP:** `POST /api/ask` holds the request open until you answer: `yes`, `no` or `timeout` (= no).
 
+```bash
+claude mcp add nod --env NOD_URL=http://localhost:8787 --env NOD_API_KEY=<key> -- node Nod/mcp/nod-mcp.mjs
 ```
-glasses/   Even Hub web app (Vite + TypeScript + @evenrealities/even_hub_sdk)
-  src/main.ts     app state and input handling
-  src/screens.ts  what each screen shows (pure functions, measured with @evenrealities/pretext)
-  src/lens.ts     the three text containers on the glasses; only changed text is sent
-  src/host.ts     runs inside the Even app, or as a browser preview (?preview)
-  src/link.ts     WebSocket client with reconnect
-server/    Node server
-  src/index.ts    HTTP + WebSocket
-  src/queue.ts    decision queue; each decision carries the action that carries out the answer
-  src/telegram.ts the bot: pairing, join requests, activity log
-  src/spam.ts     spam and scam scoring (heuristics, no network)
-  src/spamwatch.ts  turns flagged group messages into BAN / KEEP cards
-  src/api.ts      approval API (POST /api/ask)
-  src/pairing.ts, store.ts  one-time pairing codes; owner and paired-glasses tokens (hashed) on disk
-  src/demo.ts     sample decisions for development and the demo
-shared/protocol.ts  messages between glasses and server
-mcp/nod-mcp.mjs  MCP server: the ask_on_glasses tool for AI agents (no dependencies)
-examples/report-agent.mjs  an "AI agent" that asks before sending a report
+
+Setup for every client is in [MCP server](#mcp-server-for-ai-agents) below.
+
+## ✈️ Built on Telegram
+
+- **Pairing in Telegram:** the glasses show a one-time code; send `/pair 086952` to your bot. Done.
+- `chat_join_request` → card → `approveChatJoinRequest` / `declineChatJoinRequest`.
+- Group messages scored as the bot admin → `deleteMessages` + `banChatMember` with `revoke_messages`.
+- `my_chat_member`: the bot tells you which admin rights it is missing, and takes cards it can no longer act on off
+  the lens.
+- Activity log: *"✅ Approved @ahmed_eth in TON Builders (from your glasses)"*.
+
+## 🔒 Safe by design
+
+- **Bot API only:** Nod never logs in as you and can't read your private chats.
+- **Only your groups:** it acts where both you and the bot are admins, and never flags admins.
+- **Nothing stored:** group messages are scored in memory; only a short quote of a flagged one reaches your lens.
+- **Pairing:** one-time codes, 10-minute expiry, lockout after 5 wrong tries, device tokens kept only as hashes.
+- **Agents can't flood you:** API key compared in constant time, input limits, at most 20 open questions.
+
+## How it works
+
+```mermaid
+flowchart LR
+  TG["Telegram groups"] --> S["Nod server<br/>decision queue"]
+  AG["AI agents<br/>(MCP / HTTP)"] --> S
+  S <-- "WebSocket" --> A["Nod app<br/>(Even Realities app)"]
+  A <-- "BLE" --> G["G2 lens"]
+  S -- "approve / ban / answer" --> TG
+  S -- "yes / no" --> AG
 ```
+
+Each card carries the action that carries out your answer, and that action stays on the server. The glasses only
+ever send "yes", "no" or "later". Details, sequence diagrams and the trust model are in
+[ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Run it
 
@@ -187,7 +221,8 @@ call, the card leaves your lens. Tests: `cd mcp && npm test`.
 ### Deploy
 
 The server is one long-running Node process (WebSocket for the glasses, long polling for Telegram), so it needs a host
-that keeps a process running, not serverless functions.
+that runs a container, not serverless functions. The live demo runs the `Dockerfile` as a **Vercel** container
+(import the repo and Vercel detects the Dockerfile). Render works the same way:
 
 **Render (Blueprint):** New → Blueprint → pick this repo. `render.yaml` builds the `Dockerfile`, checks `/health`
 and creates `NOD_API_KEY` for you; fill in `TELEGRAM_BOT_TOKEN` (and optionally `NOD_OWNER_ID`). Any Docker host
@@ -221,6 +256,38 @@ space). See [docs/screens/glyphs.png](docs/screens/glyphs.png); reference screen
 
 In development the glasses app reaches the server through Vite's proxy (`/ws`), so no network whitelist or CORS
 setup is needed. For production, `npm run pack:prod` (see Deploy) sets the server address and the whitelist.
+
+## Repo layout
+
+How the pieces fit (decision queue, wire protocol, pairing and trust, the lens): [ARCHITECTURE.md](ARCHITECTURE.md).
+
+```
+glasses/   Even Hub web app (Vite + TypeScript + @evenrealities/even_hub_sdk)
+  src/main.ts     app state and input handling
+  src/screens.ts  what each screen shows (pure functions, measured with @evenrealities/pretext)
+  src/lens.ts     the three text containers on the glasses; only changed text is sent
+  src/host.ts     runs inside the Even app, or as a browser preview (?preview)
+  src/link.ts     WebSocket client with reconnect
+  src/demo-link.ts  in-browser stand-in for the server (?demo), used by the landing page
+server/    Node server
+  src/index.ts    HTTP + WebSocket
+  src/queue.ts    decision queue; each decision carries the action that carries out the answer
+  src/telegram.ts the bot: pairing, join requests, activity log
+  src/spam.ts     spam and scam scoring (heuristics, no network)
+  src/spamwatch.ts  turns flagged group messages into BAN / KEEP cards
+  src/api.ts      approval API (POST /api/ask)
+  src/pairing.ts, store.ts  one-time pairing codes; owner and paired-glasses tokens (hashed) on disk
+  src/demo.ts     sample decisions for development and the demo
+shared/protocol.ts  messages between glasses and server
+mcp/nod-mcp.mjs  MCP server: the ask_on_glasses tool for AI agents (no dependencies)
+examples/report-agent.mjs  an "AI agent" that asks before sending a report
+site/      landing page (nod-glasses.vercel.app); the app runs at /try/?demo
+```
+
+## Built for Heads Up
+
+Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub), Nov 23–29, 2026, for the
+Messaging & News and AI Assistants & Work tracks.
 
 ## What existed before Nov 23
 
