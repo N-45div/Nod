@@ -14,10 +14,12 @@ Three sources today, one card format for all of them:
 |---|---|---|---|
 | Join requests in groups you admin | who, bio, Premium, which invite link | approve | decline |
 | Likely spam or scams in those groups | a short quote and why it was flagged | delete their messages and ban | keep, and stop flagging them |
-| Any bot or AI agent, through one HTTP call | the question and its context | the agent's yes label (SEND, DEPLOY…) | its no label |
+| Any bot or AI agent, through one HTTP call or the MCP server | the question and its context | the agent's yes label (SEND, DEPLOY…) | its no label |
 
 The third row is what makes Nod a platform rather than one more bot: `POST /api/ask` gives any bot, script or
-agent a human "yes" on your glasses, and the answer comes back in the same request.
+agent a human "yes" on your glasses, and the answer comes back in the same request. The **Nod MCP server** turns
+that into a tool any AI agent can call (Claude, Cursor, any MCP client): before it sends, deploys, spends or deletes,
+the agent asks `ask_on_glasses`, and it only goes ahead when you tap.
 
 | Action on the glasses (or the R1 ring) | What it does |
 |---|---|
@@ -35,9 +37,10 @@ chats. It acts only in groups where both you and the bot are admins and never fl
 scored in memory and never stored. If the bot loses a right, the affected cards leave the lens instead of failing
 later.
 
-Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub), Track 01 Messaging & News.
+Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub): Messaging & News and AI Assistants &
+Work tracks.
 
-## Status (Nov 28)
+## Status (Nov 29)
 
 - Glasses app: cards, countdown, confirmation, idle, offline and pairing screens; all inputs wired.
 - Server: WebSocket at `/ws`, decision queue, demo decisions without a bot token.
@@ -48,6 +51,8 @@ Built for the *Heads Up* hackathon (Even Realities × TVM Ventures × Daos Hub),
   ([lens screenshot](docs/screens/05-spam.png)).
 - Approval API: any bot or AI agent can ask you yes/no on your glasses and wait for the answer
   ([lens screenshot](docs/screens/06-agent.png)).
+- MCP server (`mcp/nod-mcp.mjs`): AI agents get an `ask_on_glasses` tool; tested end to end (tool call → card on
+  the lens → tap → "The user answered YES").
 - Waiting cards survive a server restart; cards from a group where the bot lost its rights leave the lens.
 - Idle screen shows your last three actions ([lens screenshot](docs/screens/07-idle-recent.png)).
 - Deploy config: `Dockerfile` and a Render Blueprint (`render.yaml`); `npm run pack:prod` builds the `.ehpk` for a
@@ -74,6 +79,7 @@ server/    Node server
   src/pairing.ts, store.ts  one-time pairing codes; owner and paired-glasses tokens (hashed) on disk
   src/demo.ts     sample decisions for development and the demo
 shared/protocol.ts  messages between glasses and server
+mcp/nod-mcp.mjs  MCP server: the ask_on_glasses tool for AI agents (no dependencies)
 examples/report-agent.mjs  an "AI agent" that asks before sending a report
 ```
 
@@ -147,6 +153,36 @@ curl -X POST http://localhost:8787/api/ask \
 
 If the caller disconnects, its card disappears. At most 20 questions can be open at once. Every answer is
 reported in your bot chat. Example: `node --env-file=server/.env examples/report-agent.mjs`.
+
+### MCP server (for AI agents)
+
+`mcp/nod-mcp.mjs` gives any MCP client one tool, `ask_on_glasses`: the agent asks a yes/no question, it appears on
+your lens, and the tool returns `yes`, `no` or `timeout` (treat it as no). No dependencies; Node 20+.
+
+Claude Code:
+
+```bash
+claude mcp add nod --env NOD_URL=http://localhost:8787 --env NOD_API_KEY=<your key> -- node /path/to/Nod/mcp/nod-mcp.mjs
+```
+
+Claude Desktop, Cursor and other clients (`mcpServers` in their config file):
+
+```json
+{
+  "mcpServers": {
+    "nod": {
+      "command": "node",
+      "args": ["/path/to/Nod/mcp/nod-mcp.mjs"],
+      "env": { "NOD_URL": "http://localhost:8787", "NOD_API_KEY": "<your key>", "NOD_SOURCE": "Claude" }
+    }
+  }
+}
+```
+
+Then ask the agent to do something with side effects ("deploy it", "send the report"); it checks with you first.
+`NOD_SOURCE` is the name shown on the card. While it waits, the tool sends progress updates every 5 seconds so
+clients don't give up; if yours still stops waiting early, ask with a shorter `timeoutSec`. If the agent cancels the
+call, the card leaves your lens. Tests: `cd mcp && npm test`.
 
 ### Deploy
 

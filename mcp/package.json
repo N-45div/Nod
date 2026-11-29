@@ -1,0 +1,13 @@
+{
+  "name": "nod-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server that lets AI agents ask you yes/no on your Even G2 glasses through Nod",
+  "type": "module",
+  "bin": { "nod-mcp": "nod-mcp.mjs" },
+  "scripts": {
+    "start": "node nod-mcp.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

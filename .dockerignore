@@ -5,6 +5,7 @@ server/data
 glasses
 docs
 examples
+mcp
 scripts
 submission
 *.md

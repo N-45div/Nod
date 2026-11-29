@@ -9,7 +9,7 @@ id. The action that carries out the answer stays on the server.
 flowchart LR
   subgraph Sources
     TG["Telegram groups<br/>(join requests, messages)"]
-    AG["Bots and AI agents<br/>(POST /api/ask)"]
+    AG["Bots and AI agents<br/>(POST /api/ask, or the MCP tool)"]
     DM["Demo samples<br/>(no bot token)"]
   end
 
@@ -54,6 +54,7 @@ flowchart LR
 | Telegram source | `server/src/telegram.ts`, `admins.ts` | The bot: `/start`, `/pair`, `/unpair`; join requests; bot rights changes; the activity log sent to the owner. |
 | Spam source | `server/src/spamwatch.ts`, `spam.ts` | Scores group messages with local heuristics and groups a sender's flagged messages into one BAN / KEEP card. |
 | Approval API | `server/src/api.ts` | `POST /api/ask` puts a card on the lens and holds the HTTP response open until you answer or it times out. |
+| MCP server | `mcp/nod-mcp.mjs` | A separate stdio process that AI agents run as a tool (`ask_on_glasses`). It calls `/api/ask` and returns the answer as the tool result. |
 | Pairing and state | `server/src/pairing.ts`, `store.ts` | One-time 6-digit codes; the owner and hashed device tokens in `state.json`. |
 | Demo source | `server/src/demo.ts` | Sample cards in the exact formats of the real ones, so the app runs without a bot. |
 | App logic | `glasses/src/main.ts` | State, input handling, the 3-second countdown, the idle history. |
@@ -179,6 +180,25 @@ POST /api/ask   { "title": "Send the weekly report to 42 people?", "source": "Re
 
 If the caller disconnects or the timeout passes, the card leaves the lens. See `examples/report-agent.mjs`.
 
+**AI agents over MCP.** `mcp/nod-mcp.mjs` speaks the Model Context Protocol over stdio (newline-delimited JSON-RPC,
+no dependencies) and offers one tool, `ask_on_glasses`. A tool call becomes a `POST /api/ask`; the answer becomes the
+tool result ("The user answered YES (DEPLOY). Go ahead."). While waiting it sends `notifications/progress` every
+5 s, and a `notifications/cancelled` from the client aborts the HTTP request, which takes the card off the lens.
+
+```mermaid
+sequenceDiagram
+  participant M as AI agent (MCP client)
+  participant P as nod-mcp.mjs
+  participant N as Nod server
+  participant G as Glasses
+  M->>P: tools/call ask_on_glasses { title, detail, yes, no }
+  P->>N: POST /api/ask (Bearer NOD_API_KEY)
+  N->>G: card on the lens
+  G->>N: tap (yes)
+  N-->>P: { answer: "yes", label: "DEPLOY" }
+  P-->>M: "The user answered YES (DEPLOY). Go ahead."
+```
+
 **Bot rights.** When the bot is added, promoted or removed (`my_chat_member`), it tells the owner which rights are
 missing and takes cards it can no longer carry out off the lens.
 
@@ -260,3 +280,5 @@ flowchart LR
 `cd server && npm test` runs the Node test runner over the queue (save and restore, dropping unknown types,
 clearing one group), pairing (one-use codes, lockout, hashed tokens), the approval API (input checks, auth, the answer
 reaching the caller, the card leaving when the caller gives up), spam scoring and the Telegram text helpers.
+`cd mcp && npm test` drives the MCP server like a client does (initialize, tools/list, yes / timeout / errors,
+cancellation, progress).
