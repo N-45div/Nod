@@ -11,7 +11,8 @@
 
 <p align="center">
   <a href="https://nod-glasses.vercel.app"><b>▶ Try it in your browser</b></a> ·
-  <a href="https://youtu.be/rfKvkreaPt8">Demo video</a> ·
+  <a href="https://nod-glasses.vercel.app/nod-demo.mp4">Demo video (2 min)</a> ·
+  <a href="https://nod-glasses.vercel.app/telegram-proof.mp4">Real Telegram run (40 s)</a> ·
   <a href="https://nod-glasses.vercel.app/nod.ehpk">Download nod.ehpk</a> ·
   <a href="ARCHITECTURE.md">Architecture</a>
 </p>
@@ -86,6 +87,16 @@ claude mcp add nod --env NOD_URL=http://localhost:8787 --env NOD_API_KEY=<key> -
 Setup for every client is in [MCP server](#mcp-server-for-ai-agents) below.
 
 ## ✈️ Built on Telegram
+
+**See it for real:** a [40-second live screen capture](https://nod-glasses.vercel.app/telegram-proof.mp4) from Nov 29: `/pair` in Telegram pairs the glasses, a
+scam posted in a test group lands on the lens and BAN deletes it in Telegram, and a report agent gets its SEND. Pauses
+are trimmed and personal details blurred; nothing else is edited.
+
+<p align="center">
+  <img src="docs/screens/09-real-run.png" width="64%" alt="Telegram and the lens side by side during the real run" />
+  <img src="docs/screens/08-telegram-bot-log.png" width="30%" alt="The bot's log of every action taken from the glasses" />
+</p>
+<p align="center"><sub>Left: the scam card on the lens next to the message in Telegram. Right: the bot's activity log in Telegram.</sub></p>
 
 - **Pairing in Telegram:** the glasses show a one-time code; send `/pair 086952` to your bot. Done.
 - `chat_join_request` → card → `approveChatJoinRequest` / `declineChatJoinRequest`.

@@ -19,7 +19,7 @@ execSync(`npx vite build --base=/try/ --outDir ${JSON.stringify(join(dist, 'try'
 cpSync(join(site, 'index.html'), join(dist, 'index.html'))
 cpSync(join(site, 'public'), dist, { recursive: true })
 mkdirSync(join(dist, 'screens'))
-for (const name of ['02-countdown', '03-done', '04-telegram-join', '05-spam', '06-agent', '07-idle-recent']) {
+for (const name of ['02-countdown', '03-done', '04-telegram-join', '05-spam', '06-agent', '07-idle-recent', '09-real-run']) {
   cpSync(join(root, 'docs', 'screens', `${name}.png`), join(dist, 'screens', `${name}.png`))
 }
 console.log(`site built in ${dist}`)
