@@ -189,4 +189,5 @@ setup is needed. For production, `npm run pack:prod` (see Deploy) sets the serve
 ## What existed before Nov 23
 
 Built during the hackathon. Third-party pieces used as-is: the Even Hub SDK, CLI, simulator and `pretext`
-(Even Realities), the official minimal template's structure, `ws`, Vite and TypeScript.
+(Even Realities), the official minimal template's structure, grammY (Telegram Bot API), `ws`, tsx, Vite and
+TypeScript.
